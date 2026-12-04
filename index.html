@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pizza Dome — Direct WhatsApp Ordering | Lucknow</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #faf7f2;
+      color: #1f2937;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-orange-100 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0 flex-1">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-orange-500 to-red-600 text-white flex items-center justify-center text-xl sm:text-2xl shadow-sm shrink-0" aria-hidden="true">
+          🍕
+        </div>
+        <div class="min-w-0">
+          <h1 id="headerShopName" class="text-base sm:text-xl font-extrabold text-gray-900 tracking-tight whitespace-nowrap">Pizza Dome</h1>
+          <p id="headerShopAddress" class="text-[11px] sm:text-xs text-gray-600 truncate">Mohan Road / Buddheshwar Chauraha, Lucknow</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <a id="headerAltPhoneLink" href="tel:7800771027" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-50 text-orange-700 text-xs font-semibold hover:bg-orange-100 transition">
+          <span>📞</span><span id="headerAltPhoneText">7800771027</span>
+        </a>
+        <button id="openOwnerBtn" type="button" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-gray-200 bg-white text-gray-700 text-xs font-semibold hover:bg-gray-50 transition">
+          <span>🔐</span><span>Owner</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search & Categories -->
+    <div class="max-w-5xl mx-auto px-4 pb-3 space-y-2.5">
+      <div class="relative">
+        <span class="absolute inset-y-0 left-3 flex items-center text-gray-400 pointer-events-none">🔍</span>
+        <input id="searchInput" type="search" placeholder="Search pizzas, paneer, corn, kulhad, snacks..." class="w-full pl-9 pr-4 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition" />
+      </div>
+      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
+    <!-- Quick Info Banner -->
+    <div id="heroBanner" class="relative overflow-hidden bg-gradient-to-r from-orange-600 to-red-600 text-white rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-cover bg-center">
+      <div>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-semibold mb-1.5">
+          <span>⚡ Direct WhatsApp Order</span>
+          <span id="discountBannerBadge" class="hidden"></span>
+        </div>
+        <h2 id="bannerTitleText" class="text-base sm:text-lg font-bold leading-snug">Fresh Hand-Tossed &amp; Double Cheese Pizzas</h2>
+        <p id="bannerSubtitleText" class="text-xs text-orange-100 mt-0.5">Order directly with zero app commission. Dine-in, Takeaway &amp; Home Delivery.</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a id="bannerWhatsappLink" href="https://wa.me/917800771027" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-white text-orange-700 text-xs font-bold shadow-sm hover:bg-orange-50 transition">
+          💬 WhatsApp Shop
+        </a>
+      </div>
+    </div>
+
+    <!-- Menu Count & Status -->
+    <div class="flex items-center justify-between text-xs text-gray-600">
+      <span id="menuCountLabel">Showing all items</span>
+      <span class="text-gray-500">Tap any item for details</span>
+    </div>
+
+    <!-- Menu Grid -->
+    <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-12 bg-white rounded-2xl border border-gray-100">
+      <div class="text-4xl mb-2">🍕</div>
+      <p class="text-sm font-semibold text-gray-800">No menu items match your search</p>
+      <p class="text-xs text-gray-500 mt-1">Try clearing the search box or switching categories.</p>
+      <button id="resetFiltersBtn" type="button" class="mt-3 px-4 py-2 rounded-xl bg-orange-500 text-white text-xs font-semibold hover:bg-orange-600 transition">Show All Items</button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-gray-200 mt-8">
+    <div class="max-w-5xl mx-auto px-4 py-6 text-center space-y-3">
+      <div id="footerShopLine" class="text-xs text-gray-600">
+        <span class="font-bold text-gray-800">Pizza Dome</span> • Mohan Road / Buddheshwar Chauraha, Lucknow • WhatsApp: <a href="https://wa.me/917800771027" target="_blank" rel="noopener noreferrer" class="font-semibold text-orange-700 hover:underline">917800771027</a> • Call / Alt: <a href="tel:7800771027" class="font-semibold text-orange-700 hover:underline">7800771027</a>
+      </div>
+      <div class="pt-2 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-center gap-2.5 text-xs text-gray-700">
+        <span class="font-medium">Developed by <strong class="text-gray-900">Prince Vishwakarma</strong> | Contact: <strong class="text-gray-900">9936182239</strong></span>
+        <div class="flex items-center gap-2 flex-wrap justify-center">
+          <a href="tel:9936182239" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold transition">📞 Call</a>
+          <a id="devWhatsappLink" href="https://wa.me/919936182239?text=Hello%20Prince%2C%20I%20saw%20the%20Pizza%20Dome%20web%20app%20and%20want%20to%20enquire." target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold transition">💬 WhatsApp Enquiry</a>
+          <button id="copyDevNumberBtn" type="button" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold transition">📋 Copy No.</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sticky Bottom Cart Bar -->
+  <div id="cartBar" class="fixed bottom-0 inset-x-0 z-30 p-3 pointer-events-none hidden">
+    <div class="max-w-2xl mx-auto pointer-events-auto">
+      <button id="openCartBtn" type="button" class="w-full bg-gray-900 hover:bg-gray-800 text-white rounded-2xl px-4 py-3.5 shadow-xl flex items-center justify-between transition">
+        <div class="flex items-center gap-3">
+          <span class="w-8 h-8 rounded-xl bg-orange-500 text-white font-bold text-sm flex items-center justify-center" id="cartBarCount">0</span>
+          <div class="text-left">
+            <div class="text-xs text-gray-300 font-medium">Your Order</div>
+            <div class="text-sm font-bold" id="cartBarTotal">₹0</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 text-sm font-bold text-orange-400">
+          <span>View Cart &amp; Order</span>
+          <span>→</span>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Cart & Checkout Modal -->
+  <div id="cartModal" class="fixed inset-0 z-40 hidden bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg sm:rounded-2xl rounded-t-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-gray-900">Your Cart &amp; Checkout</h3>
+          <p class="text-xs text-gray-500">Pizza Dome • Direct WhatsApp Order</p>
+        </div>
+        <button id="closeCartBtn" type="button" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+        <!-- Cart Items -->
+        <div id="cartItemsList" class="space-y-2.5"></div>
+
+        <!-- Order Details Form -->
+        <div class="space-y-3.5 pt-3 border-t border-gray-100">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1.5">Order Type</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-order-type="Dine-in" class="order-type-btn py-2 px-2 rounded-xl border text-xs font-semibold transition">🍽️ Dine-in</button>
+              <button type="button" data-order-type="Takeaway" class="order-type-btn py-2 px-2 rounded-xl border text-xs font-semibold transition">🛍️ Takeaway</button>
+              <button type="button" data-order-type="Home Delivery" class="order-type-btn py-2 px-2 rounded-xl border text-xs font-semibold transition">🛵 Delivery</button>
+            </div>
+          </div>
+
+          <div id="tableNumberField" class="hidden">
+            <label for="tableNumberInput" class="block text-xs font-semibold text-gray-700 mb-1">Table Number *</label>
+            <input id="tableNumberInput" type="text" placeholder="e.g., Table 4" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          </div>
+
+          <div id="deliveryAddressField" class="hidden space-y-2">
+            <div>
+              <label for="deliveryAddressInput" class="block text-xs font-semibold text-gray-700 mb-1">Delivery Address *</label>
+              <textarea id="deliveryAddressInput" rows="2" placeholder="House/Shop no., landmark near Mohan Road / Buddheshwar Chauraha..." class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500"></textarea>
+            </div>
+            <p id="deliveryNoteDisplay" class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+              ℹ️ <strong>Delivery Note:</strong> Minimum order &amp; delivery availability/charges will be confirmed by the shop on WhatsApp.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="customerNameInput" class="block text-xs font-semibold text-gray-700 mb-1">Your Name (Optional)</label>
+              <input id="customerNameInput" type="text" placeholder="e.g., Rahul" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+            <div>
+              <label for="orderNotesInput" class="block text-xs font-semibold text-gray-700 mb-1">Special Note (Optional)</label>
+              <input id="orderNotesInput" type="text" placeholder="e.g., Less spicy / extra oregano" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1.5">Payment Method</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-payment="Cash" class="payment-btn py-2 px-3 rounded-xl border text-xs font-semibold transition">💵 Cash</button>
+              <button type="button" data-payment="UPI / QR at Shop" class="payment-btn py-2 px-3 rounded-xl border text-xs font-semibold transition">📱 UPI / QR at Shop</button>
+            </div>
+          </div>
+
+          <!-- Shop UPI QR Display -->
+          <div id="checkoutQrBox" class="hidden bg-gray-50 border border-gray-200 rounded-xl p-3 text-center space-y-2">
+            <div class="text-xs font-bold text-gray-800">Shop UPI / Payment QR Code</div>
+            <img id="checkoutQrImg" src="" alt="Shop UPI QR Code" class="w-40 h-40 object-contain mx-auto rounded-lg bg-white p-1 border border-gray-200" />
+            <p class="text-[11px] text-gray-500">Scan to pay via UPI or pay at the shop counter.</p>
+          </div>
+          <div id="checkoutQrMissing" class="hidden bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3 text-center text-xs text-gray-600">
+            UPI / QR payment selected — pay at the shop counter or ask for QR on WhatsApp.
+          </div>
+        </div>
+
+        <!-- Bill Summary -->
+        <div class="bg-orange-50/70 border border-orange-100 rounded-xl p-3.5 space-y-1.5 text-sm">
+          <div class="flex justify-between text-gray-600 text-xs">
+            <span>Subtotal</span>
+            <span id="cartSubtotal">₹0</span>
+          </div>
+          <div class="flex justify-between text-emerald-700 text-xs font-medium">
+            <span id="cartDiscountLabel">Direct Order Discount</span>
+            <span id="cartDiscount">-₹0</span>
+          </div>
+          <div class="flex justify-between text-gray-900 font-extrabold text-base pt-1.5 border-t border-orange-200/70">
+            <span>Total Payable</span>
+            <span id="cartGrandTotal">₹0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Checkout Actions -->
+      <div class="p-4 border-t border-gray-100 bg-gray-50 space-y-2">
+        <button id="sendWhatsappBtn" type="button" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition">
+          <span>💬 Send Order on WhatsApp</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="copyOrderBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-white border border-gray-200 hover:bg-gray-100 text-gray-800 font-semibold text-xs transition">
+            📋 Copy Order Text
+          </button>
+          <button id="clearCartBtn" type="button" class="py-2.5 px-4 rounded-xl bg-white border border-red-200 hover:bg-red-50 text-red-600 font-semibold text-xs transition">
+            Clear Cart
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Item Detail Modal -->
+  <div id="itemDetailModal" class="fixed inset-0 z-40 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+      <div class="relative bg-orange-50 h-48 flex items-center justify-center">
+        <img id="detailImg" src="" alt="" class="w-full h-full object-cover hidden" />
+        <div id="detailPlaceholder" class="text-6xl">🍕</div>
+        <button id="closeDetailBtn" type="button" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-gray-800 font-bold shadow flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div>
+          <span id="detailCategory" class="text-[11px] font-bold uppercase tracking-wide text-orange-600"></span>
+          <h3 id="detailName" class="text-lg font-extrabold text-gray-900 mt-0.5"></h3>
+        </div>
+        <p id="detailInfo" class="text-sm text-gray-600 leading-relaxed"></p>
+        <div id="detailPriceRow" class="text-sm font-bold text-gray-900"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner PIN Modal -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-gray-900">Owner Panel Login</h3>
+        <button id="closePinBtn" type="button" class="w-7 h-7 rounded-full bg-gray-100 text-gray-600 text-xs font-bold">✕</button>
+      </div>
+      <p class="text-xs text-gray-600">Enter the 4-digit Owner PIN to manage menu items, stock, photos, and UPI QR code.</p>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Enter PIN" class="w-full px-3.5 py-2.5 text-center tracking-widest text-lg font-bold border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500" />
+      <p id="pinError" class="hidden text-xs text-red-600 font-semibold text-center">Incorrect PIN. Please try again.</p>
+      <button id="submitPinBtn" type="button" class="w-full py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-sm font-bold transition">Unlock Owner Panel</button>
+    </div>
+  </div>
+
+  <!-- Owner Panel Modal -->
+  <div id="ownerModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-3xl sm:rounded-2xl rounded-t-2xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-gray-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">Owner / Admin Panel</h3>
+          <p class="text-xs text-gray-300">Changes save automatically on this device/browser</p>
+        </div>
+        <button id="closeOwnerBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold">Done &amp; Lock</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 space-y-6">
+        <!-- Cloud Sync Status -->
+        <div id="cloudStatusBanner" class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
+          <strong>Local Mode:</strong> Paste your Firebase config once in <code>FIREBASE_CONFIG</code> to sync every menu edit, QR, and PIN live across all customer phones.
+        </div>
+
+        <!-- Shop Settings (QR, Banner, Discount & Owner PIN) -->
+        <section class="border border-gray-200 rounded-2xl p-4 space-y-4">
+          <h4 class="text-sm font-extrabold text-gray-900">1. Paytm / UPI QR, Banner Photo, Discount &amp; Owner PIN</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+            <div class="space-y-2">
+              <label class="block text-xs font-semibold text-gray-700">Upload Paytm / UPI Payment QR Code</label>
+              <input id="qrUploadInput" type="file" accept="image/*" class="block w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100" />
+              <div id="ownerQrPreviewBox" class="hidden flex items-center gap-3 pt-1">
+                <img id="ownerQrPreviewImg" src="" alt="QR Preview" class="w-16 h-16 object-contain rounded-lg border border-gray-200 bg-white" />
+                <button id="removeQrBtn" type="button" class="text-xs text-red-600 font-semibold hover:underline">Remove QR</button>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <label class="block text-xs font-semibold text-gray-700">Upload Shop Banner / Background Photo</label>
+              <input id="bannerUploadInput" type="file" accept="image/*" class="block w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100" />
+              <div id="ownerBannerPreviewBox" class="hidden flex items-center gap-3 pt-1">
+                <img id="ownerBannerPreviewImg" src="" alt="Banner Preview" class="w-24 h-12 object-cover rounded-lg border border-gray-200 bg-white" />
+                <button id="removeBannerBtn" type="button" class="text-xs text-red-600 font-semibold hover:underline">Remove Banner</button>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <label for="ownerDiscountInput" class="block text-xs font-semibold text-gray-700">Direct Order Discount (%)</label>
+              <div class="flex items-center gap-2">
+                <input id="ownerDiscountInput" type="number" min="0" max="90" step="1" class="w-24 px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                <button id="saveDiscountBtn" type="button" class="px-3.5 py-2 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-gray-800 transition">Save %</button>
+              </div>
+              <p class="text-[11px] text-gray-500">Set to 0 for no percentage discount.</p>
+            </div>
+            <div class="space-y-2">
+              <label for="ownerNewPinInput" class="block text-xs font-semibold text-gray-700">Change Owner PIN</label>
+              <div class="flex items-center gap-2">
+                <input id="ownerNewPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="New PIN" class="w-28 px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500" />
+                <button id="savePinBtn" type="button" class="px-3.5 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition">Save PIN</button>
+              </div>
+              <p class="text-[11px] text-gray-500">4–6 digits (Default: 1234).</p>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-gray-100 space-y-3">
+            <div class="text-xs font-extrabold text-gray-800">Shop Details &amp; Banner Text (Full Control)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Shop Name</label>
+                <input id="cfgShopName" type="text" class="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Address / Location</label>
+                <input id="cfgShopAddress" type="text" class="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Shop WhatsApp (with 91)</label>
+                <input id="cfgShopWhatsapp" type="text" class="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Alt / Call Number</label>
+                <input id="cfgAltPhone" type="text" class="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Banner Headline</label>
+                <input id="cfgBannerTitle" type="text" class="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Banner Subtitle</label>
+                <input id="cfgBannerSubtitle" type="text" class="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-gray-600 mb-1">Home Delivery Note</label>
+              <input id="cfgDeliveryNote" type="text" class="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl" />
+            </div>
+            <button id="saveShopConfigBtn" type="button" class="px-4 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold transition">Save Shop Details</button>
+          </div>
+        </section>
+
+        <!-- Add / Edit Item Form -->
+        <section class="border border-gray-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 id="itemFormTitle" class="text-sm font-extrabold text-gray-900">2. Add New Menu Item</h4>
+            <button id="cancelEditBtn" type="button" class="hidden text-xs font-semibold text-gray-600 hover:text-gray-900">Cancel Edit</button>
+          </div>
+          <input id="editItemId" type="hidden" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Item Name *</label>
+              <input id="itemNameInput" type="text" placeholder="e.g., Veg Loaded Pizza" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Category *</label>
+              <select id="itemCategoryInput" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">7" / Regular Price (₹)</label>
+              <input id="itemPrice7Input" type="number" min="0" step="1" placeholder="e.g., 99" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">10" Price (₹, optional)</label>
+              <input id="itemPrice10Input" type="number" min="0" step="1" placeholder="Leave blank if single size" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">More Information / Extra Details</label>
+            <textarea id="itemDetailsInput" rows="2" placeholder="Toppings, cheese type, base info, etc." class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Upload Item Photo (Optional)</label>
+              <input id="itemPhotoInput" type="file" accept="image/*" class="block w-full text-xs text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-orange-50 file:text-orange-700" />
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-gray-800 pt-2 sm:pt-5">
+              <input id="itemInStockInput" type="checkbox" checked class="w-4 h-4 accent-orange-600 rounded" />
+              <span>In Stock (Available for customers)</span>
+            </label>
+          </div>
+          <div class="pt-1 flex items-center gap-2">
+            <button id="saveItemBtn" type="button" class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition">Save Item</button>
+            <button id="removeItemPhotoBtn" type="button" class="hidden px-3 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold transition">Remove Photo</button>
+          </div>
+        </section>
+
+        <!-- Manage Existing Items -->
+        <section class="border border-gray-200 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h4 class="text-sm font-extrabold text-gray-900">3. Manage Menu Items (<span id="ownerItemCount">0</span>)</h4>
+            <input id="ownerSearchInput" type="search" placeholder="Filter items..." class="px-3 py-1.5 text-xs border border-gray-200 rounded-lg" />
+          </div>
+          <div id="ownerItemsList" class="divide-y divide-gray-100 max-h-80 overflow-y-auto"></div>
+        </section>
+
+        <!-- Reset Default Menu -->
+        <div class="flex items-center justify-between pt-2 border-t border-gray-100">
+          <span class="text-xs text-gray-500">Need to restore the original flyer menu?</span>
+          <button id="resetMenuBtn" type="button" class="px-3 py-1.5 rounded-lg border border-red-200 text-red-600 text-xs font-semibold hover:bg-red-50 transition">Reset Menu to Default</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (Replaces window.confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-[60] hidden bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-2xl p-5 shadow-2xl space-y-4">
+      <h4 id="confirmTitle" class="text-sm font-extrabold text-gray-900">Confirm Action</h4>
+      <p id="confirmMessage" class="text-xs text-gray-600"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="confirmCancelBtn" type="button" class="px-3.5 py-2 rounded-xl bg-gray-100 text-gray-700 text-xs font-semibold">Cancel</button>
+        <button id="confirmOkBtn" type="button" class="px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] hidden px-4 py-2.5 rounded-xl bg-gray-900 text-white text-xs font-semibold shadow-lg"></div>
+
+  <script>
+    (function () {
+      const SHOP_WHATSAPP = '917800771027';
+      const DEFAULT_OWNER_PIN = '1234';
+      // Paste your Firebase Web App config below (once) to enable live cloud sync across all phones:
+      const FIREBASE_CONFIG = {
+        apiKey: 'AIzaSyDmQiORGb3zoyOkpnodSdTBgHDcBKNMkCU',
+        authDomain: 'pizza-dome-e6312.firebaseapp.com',
+        databaseURL: 'https://pizza-dome-e6312-default-rtdb.firebaseio.com',
+        projectId: 'pizza-dome-e6312',
+        storageBucket: 'pizza-dome-e6312.firebasestorage.app',
+        messagingSenderId: '28010487063',
+        appId: '1:28010487063:web:c3acb8411c5eafca5e6b52'
+      };
+      const DEFAULT_SHOP_CONFIG = {
+        shopName: 'Pizza Dome',
+        shopAddress: 'Mohan Road / Buddheshwar Chauraha, Lucknow',
+        shopWhatsapp: '917800771027',
+        altPhone: '7800771027',
+        bannerTitle: 'Fresh Hand-Tossed & Double Cheese Pizzas',
+        bannerSubtitle: 'Order directly with zero app commission. Dine-in, Takeaway & Home Delivery.',
+        deliveryNote: 'Minimum order & delivery availability/charges will be confirmed by the shop on WhatsApp.'
+      };
+      const STORAGE_KEYS = {
+        MENU: 'pizza_dome_menu_v2',
+        CART: 'pizza_dome_cart_v2',
+        QR: 'pizza_dome_qr_v1',
+        DISCOUNT: 'pizza_dome_discount_v1',
+        PIN: 'pizza_dome_pin_v1',
+        BANNER: 'pizza_dome_banner_v1',
+        SHOP_CFG: 'pizza_dome_cfg_v1'
+      };
+
+      const CATEGORIES = [
+        'All',
+        'Fantastic Range',
+        'Classic Range',
+        'Double Cheese Mix',
+        'Special Pizza',
+        'Ultimate Paneer',
+        'Kulhad & Snacks'
+      ];
+
+      const DEFAULT_MENU = [
+        // FANTASTIC RANGE (7")
+        { id: 'f1', name: 'Cheese Onion Pizza', category: 'Fantastic Range', price7: 69, price10: null, inStock: true, details: 'Classic 7" pizza topped with fresh onion and melted cheese.', image: '', unverifiedPrice: false },
+        { id: 'f2', name: 'Cheese Capsicum Pizza', category: 'Fantastic Range', price7: 69, price10: null, inStock: true, details: '7" Fantastic Range pizza topped with fresh capsicum and cheese.', image: '', unverifiedPrice: false },
+        { id: 'f3', name: 'Cheese Tomato Pizza', category: 'Fantastic Range', price7: 69, price10: null, inStock: true, details: '7" pizza topped with juicy tomato slices and cheese.', image: '', unverifiedPrice: false },
+        { id: 'f4', name: 'Cheesey Spicy Onion Pizza', category: 'Fantastic Range', price7: 69, price10: null, inStock: true, details: '7" spicy onion pizza with extra cheesy goodness.', image: '', unverifiedPrice: false },
+
+        // CLASSIC RANGE (7")
+        { id: 'c1', name: 'Onion & Capsicum Pizza', category: 'Classic Range', price7: 79, price10: null, inStock: true, details: '7" Classic Range.', image: '', unverifiedPrice: false },
+        { id: 'c2', name: 'Capsicum & Corn Pizza', category: 'Classic Range', price7: 89, price10: null, inStock: true, details: '7" Classic Range.', image: '', unverifiedPrice: false },
+        { id: 'c3', name: 'Jalapeno & Corn Pizza', category: 'Classic Range', price7: 89, price10: null, inStock: true, details: '7" Classic Range.', image: '', unverifiedPrice: false },
+        { id: 'c4', name: 'Mushroom & Tomato Pizza', category: 'Classic Range', price7: 89, price10: null, inStock: true, details: '7" Classic Range.', image: '', unverifiedPrice: false },
+        { id: 'c5', name: 'Onion & Tomato Pizza', category: 'Classic Range', price7: 79, price10: null, inStock: true, details: '7" Classic Range.', image: '', unverifiedPrice: false },
+        { id: 'c6', name: 'Tomato & Capsicum Pizza', category: 'Classic Range', price7: 79, price10: null, inStock: true, details: '7" Classic Range.', image: '', unverifiedPrice: false },
+        { id: 'c7', name: 'Capsicum & Mushroom Pizza', category: 'Classic Range', price7: 79, price10: null, inStock: true, details: '7" Classic Range.', image: '', unverifiedPrice: false },
+        { id: 'c8', name: 'Corn & Onion Pizza', category: 'Classic Range', price7: 89, price10: null, inStock: true, details: '7" Classic Range.', image: '', unverifiedPrice: false },
+        { id: 'c9', name: 'Corn & Mushroom Pizza', category: 'Classic Range', price7: 89, price10: null, inStock: true, details: '7" Classic Range.', image: '', unverifiedPrice: false },
+        { id: 'c10', name: 'Red Paprika & Onion Pizza', category: 'Classic Range', price7: 79, price10: null, inStock: true, details: '7" Classic Range.', image: '', unverifiedPrice: false },
+        { id: 'c11', name: 'Red Paprika & Paneer Pizza', category: 'Classic Range', price7: 89, price10: null, inStock: true, details: '7" Classic Range.', image: '', unverifiedPrice: false },
+        { id: 'c12', name: 'Onion & Paneer Pizza', category: 'Classic Range', price7: 89, price10: null, inStock: true, details: '7" Classic Range.', image: '', unverifiedPrice: false },
+        { id: 'c13', name: 'Capsicum & Paneer Pizza', category: 'Classic Range', price7: 89, price10: null, inStock: true, details: '7" Classic Range.', image: '', unverifiedPrice: false },
+        { id: 'c14', name: 'Tomato & Paneer Pizza', category: 'Classic Range', price7: 89, price10: null, inStock: true, details: '7" Classic Range.', image: '', unverifiedPrice: false },
+        { id: 'c15', name: 'Mushroom & Paneer Pizza', category: 'Classic Range', price7: 99, price10: null, inStock: true, details: '7" Classic Range.', image: '', unverifiedPrice: false },
+        { id: 'c16', name: 'Jalapeno & Paneer Pizza', category: 'Classic Range', price7: 99, price10: null, inStock: true, details: '7" Classic Range.', image: '', unverifiedPrice: false },
+        { id: 'c17', name: 'Corn & Paneer Pizza', category: 'Classic Range', price7: 99, price10: null, inStock: true, details: '7" Classic Range.', image: '', unverifiedPrice: false },
+
+        // DOUBLE CHEESE MIX PIZZA (7" / 10")
+        { id: 'd1', name: 'Double Cheese Paneer Pizza', category: 'Double Cheese Mix', price7: 149, price10: 279, inStock: true, details: 'Loaded with double cheese and soft paneer cubes.', image: '', unverifiedPrice: false },
+        { id: 'd2', name: 'Double Cheese Onion Pizza', category: 'Double Cheese Mix', price7: 139, price10: 259, inStock: true, details: 'Double cheese layer with crunchy onion.', image: '', unverifiedPrice: false },
+        { id: 'd3', name: 'Double Cheese Capsicum Pizza', category: 'Double Cheese Mix', price7: 139, price10: 259, inStock: true, details: 'Double cheese layer with fresh capsicum.', image: '', unverifiedPrice: false },
+        { id: 'd4', name: 'Double Cheese Corn Pizza', category: 'Double Cheese Mix', price7: 149, price10: 279, inStock: true, details: 'Double cheese layer with golden sweet corn.', image: '', unverifiedPrice: false },
+        { id: 'd5', name: 'Double Cheese Mushroom Pizza', category: 'Double Cheese Mix', price7: 139, price10: 259, inStock: true, details: 'Double cheese layer with mushrooms.', image: '', unverifiedPrice: false },
+        { id: 'd6', name: 'Double Cheese Tomato Pizza', category: 'Double Cheese Mix', price7: 139, price10: 259, inStock: true, details: 'Double cheese layer with ripe tomatoes.', image: '', unverifiedPrice: false },
+        { id: 'd7', name: 'Double Cheese Baby Corn Pizza', category: 'Double Cheese Mix', price7: 139, price10: 259, inStock: true, details: 'Double cheese layer with baby corn.', image: '', unverifiedPrice: false },
+        { id: 'd8', name: 'Double Cheese Jalapeno Pizza', category: 'Double Cheese Mix', price7: 149, price10: 279, inStock: true, details: 'Double cheese layer with spicy jalapenos.', image: '', unverifiedPrice: false },
+        { id: 'd9', name: 'Double Cheese Green Olive Pizza', category: 'Double Cheese Mix', price7: 139, price10: 259, inStock: true, details: 'Double cheese layer with green olives.', image: '', unverifiedPrice: false },
+
+        // SPECIAL PIZZA RANGE (7" / 10")
+        { id: 's1', name: 'Margherita', category: 'Special Pizza', price7: 109, price10: 189, inStock: true, details: 'Only cheese.', image: '', unverifiedPrice: false },
+        { id: 's2', name: 'Spicy Margherita', category: 'Special Pizza', price7: 119, price10: 219, inStock: true, details: 'Schezwan Sauce with cheese.', image: '', unverifiedPrice: false },
+        { id: 's3', name: 'Classic Corn', category: 'Special Pizza', price7: 129, price10: 229, inStock: true, details: 'Mozzarella Cheese with Sweet corn.', image: '', unverifiedPrice: false },
+        { id: 's4', name: 'Double Cheese Pizza', category: 'Special Pizza', price7: 129, price10: 229, inStock: true, details: 'Cheese + Extra cheese.', image: '', unverifiedPrice: false },
+        { id: 's5', name: 'Country Veggi Supreme Pizza', category: 'Special Pizza', price7: 159, price10: 289, inStock: true, details: 'Onion, Green Capsicum, Corn, Tomato, Mushroom, Black Olive.', image: '', unverifiedPrice: false },
+        { id: 's6', name: 'Deluxe Delight Pizza', category: 'Special Pizza', price7: 149, price10: 279, inStock: true, details: 'Capsicum, Jalapeno, Red Pepper, Onion, Green Olive & Baby corn.', image: '', unverifiedPrice: false },
+        { id: 's7', name: 'King Pizza', category: 'Special Pizza', price7: 189, price10: 349, inStock: true, details: 'Onion, Paneer, Black Olive, Sweet Corn, Capsicum, Jalapeno, Tomato, Red Paprika, with Loaded Cheese.', image: '', unverifiedPrice: false },
+        { id: 's8', name: 'Farm House Pizza', category: 'Special Pizza', price7: 169, price10: 309, inStock: true, details: 'Onion, Capsicum, Tomato, Mushroom.', image: '', unverifiedPrice: false },
+        { id: 's9', name: 'Veggi Supreme Pizza', category: 'Special Pizza', price7: 169, price10: 319, inStock: true, details: 'Onion, Capsicum, Mushroom, Red Paprika, Black Olive.', image: '', unverifiedPrice: false },
+        { id: 's10', name: 'Veggie Lover', category: 'Special Pizza', price7: 159, price10: 299, inStock: true, details: 'Onion, Capsicum, Corn, Black Olive, Jalapeno.', image: '', unverifiedPrice: false },
+        { id: 's11', name: 'Spicy Delight', category: 'Special Pizza', price7: 169, price10: 309, inStock: true, details: 'Onion, Capsicum, Jalapeno, Red Paprika, Green Chilli & Schezwan sauce.', image: '', unverifiedPrice: false },
+        { id: 's12', name: 'Italian Celebration Pizza', category: 'Special Pizza', price7: 169, price10: 309, inStock: true, details: 'Onion, Capsicum, Mushroom, Paneer, Baby corn.', image: '', unverifiedPrice: false },
+
+        // ULTIMATE PANEER PIZZA (7" / 10")
+        { id: 'p1', name: 'Paneer Makhani Pizza', category: 'Ultimate Paneer', price7: 139, price10: 259, inStock: true, details: 'Capsicum, Onion, Masala Paneer, with Makhani sauce.', image: '', unverifiedPrice: false },
+        { id: 'p2', name: 'Tandoori Paneer Pizza', category: 'Ultimate Paneer', price7: 149, price10: 279, inStock: true, details: 'Onion, Tomato, Paneer, Red Paprika.', image: '', unverifiedPrice: false },
+        { id: 'p3', name: 'Tangy Paneer Pizza', category: 'Ultimate Paneer', price7: 139, price10: 259, inStock: true, details: 'Onion, Paneer, Jalapeno, Tomato.', image: '', unverifiedPrice: false },
+        { id: 'p4', name: 'Urban Tandoori Pizza', category: 'Ultimate Paneer', price7: 169, price10: 319, inStock: true, details: 'Paneer, Capsicum, Onion, Sweet Corn.', image: '', unverifiedPrice: false },
+        { id: 'p5', name: 'Peppy Paneer Pizza', category: 'Ultimate Paneer', price7: 149, price10: 279, inStock: true, details: 'Capsicum, Paneer, Red Paprika.', image: '', unverifiedPrice: false },
+        { id: 'p6', name: 'Exotic Paneer', category: 'Ultimate Paneer', price7: 169, price10: 319, inStock: true, details: 'Paneer, Onion, Golden Corn, Capsicum, Jalapeno, Green Olive.', image: '', unverifiedPrice: false },
+        { id: 'p7', name: 'Spicy Paneer Pizza', category: 'Ultimate Paneer', price7: 159, price10: 299, inStock: true, details: 'Onion, Capsicum, Paneer & Red Paprika Pizza with Schezwan sauce.', image: '', unverifiedPrice: false },
+        { id: 'p8', name: 'Achaari Paneer Pizza', category: 'Ultimate Paneer', price7: 179, price10: 329, inStock: true, details: 'Tasty Achaari Paneer, Masala Paneer, Onion, Sweet Corn, Red Paprika.', image: '', unverifiedPrice: false },
+        { id: 'p9', name: 'Veggi Paneer Supreme Pizza', category: 'Ultimate Paneer', price7: 169, price10: 319, inStock: true, details: 'Paneer, Onion, Capsicum, Mushroom, Red Paprika, Black Olive, Green Olive.', image: '', unverifiedPrice: false },
+        { id: 'p10', name: 'Indo Peri-Peri Paneer Pizza', category: 'Ultimate Paneer', price7: 179, price10: 329, inStock: true, details: 'Indian Masala Paneer, with fresh Capsicum, Onion & Peri-Peri Seasoning.', image: '', unverifiedPrice: false },
+        { id: 'p11', name: 'Paneer Maharaja', category: 'Ultimate Paneer', price7: 189, price10: 359, inStock: true, details: 'Paneer, Red Paprika, Jalapeno with Herbs, Onion, Green Olive.', image: '', unverifiedPrice: false },
+
+        // KULHAD PIZZA & SNACKS / SPECIALS
+        { id: 'k1', name: 'Kulhad Pizza', category: 'Kulhad & Snacks', price7: 69, price10: null, inStock: true, details: 'Served hot in traditional kulhad.', image: '', unverifiedPrice: false },
+        { id: 'k2', name: 'Monday Special Pizza', category: 'Kulhad & Snacks', price7: 49, price10: null, inStock: true, details: 'Hand Made Base.', image: '', unverifiedPrice: false },
+        { id: 'k3', name: 'Zingy Parcel', category: 'Kulhad & Snacks', price7: null, price10: null, inStock: false, details: 'Snack price not printed on flyer — confirm & enable in Owner Panel.', image: '', unverifiedPrice: true },
+        { id: 'k4', name: 'Choco Lava Cake', category: 'Kulhad & Snacks', price7: null, price10: null, inStock: false, details: 'Snack price not printed on flyer — confirm & enable in Owner Panel.', image: '', unverifiedPrice: true },
+        { id: 'k5', name: 'Potato Tornado', category: 'Kulhad & Snacks', price7: null, price10: null, inStock: false, details: 'Snack price not printed on flyer — confirm & enable in Owner Panel.', image: '', unverifiedPrice: true },
+        { id: 'k6', name: 'Corn Chaat', category: 'Kulhad & Snacks', price7: null, price10: null, inStock: false, details: 'Snack price not printed on flyer — confirm & enable in Owner Panel.', image: '', unverifiedPrice: true },
+        { id: 'k7', name: 'Chai', category: 'Kulhad & Snacks', price7: null, price10: null, inStock: false, details: 'Snack price not printed on flyer — confirm & enable in Owner Panel.', image: '', unverifiedPrice: true },
+        { id: 'k8', name: 'Coffee', category: 'Kulhad & Snacks', price7: null, price10: null, inStock: false, details: 'Snack price not printed on flyer — confirm & enable in Owner Panel.', image: '', unverifiedPrice: true }
+      ];
+
+      // Safe localStorage helpers
+      function readStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function writeStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          showToast('Storage full on this browser. Try smaller images.');
+        }
+      }
+
+      function updateCloudBanner() {
+        if (!el.cloudStatusBanner) return;
+        if (cloudConnected) {
+          el.cloudStatusBanner.className = 'bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900';
+          el.cloudStatusBanner.innerHTML = '<strong>🟢 Cloud Sync Active:</strong> Every change you make here (PIN, prices, stock, photos, QR) updates live for all customers.';
+        } else {
+          el.cloudStatusBanner.className = 'bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900';
+          el.cloudStatusBanner.innerHTML = '<strong>🟡 Local Mode:</strong> Paste your Firebase config once in <code>FIREBASE_CONFIG</code> to sync every menu edit, QR, and PIN live across all customer phones.';
+        }
+      }
+
+      function syncStoreToCloud() {
+        if (!cloudDb) return;
+        try {
+          cloudDb.ref('pizza_dome_store').set({
+            menu: menu,
+            settings: {
+              ownerPin: ownerPin,
+              shopQr: shopQr,
+              shopBanner: shopBanner,
+              discountPercent: discountPercent,
+              shopConfig: shopConfig
+            },
+            updatedAt: Date.now()
+          }).catch(() => {
+            showToast('Cloud save failed — check Firebase database rules.');
+          });
+        } catch (e) {
+          // Ignore if offline
+        }
+      }
+
+      function initFirebase() {
+        if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.databaseURL || typeof firebase === 'undefined') {
+          updateCloudBanner();
+          return;
+        }
+        try {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(FIREBASE_CONFIG);
+          }
+          cloudDb = firebase.database();
+          const storeRef = cloudDb.ref('pizza_dome_store');
+          storeRef.on('value', snapshot => {
+            const data = snapshot.val();
+            cloudConnected = true;
+            updateCloudBanner();
+            if (!data) {
+              syncStoreToCloud();
+              return;
+            }
+            if (Array.isArray(data.menu) && data.menu.length > 0) {
+              menu = data.menu;
+              writeStorage(STORAGE_KEYS.MENU, menu);
+            }
+            if (data.settings) {
+              if (data.settings.ownerPin) {
+                ownerPin = String(data.settings.ownerPin);
+                writeStorage(STORAGE_KEYS.PIN, ownerPin);
+              }
+              if (typeof data.settings.shopQr === 'string') {
+                shopQr = data.settings.shopQr;
+                writeStorage(STORAGE_KEYS.QR, shopQr);
+              }
+              if (typeof data.settings.shopBanner === 'string') {
+                shopBanner = data.settings.shopBanner;
+                writeStorage(STORAGE_KEYS.BANNER, shopBanner);
+                renderBanner();
+              }
+              if (typeof data.settings.discountPercent !== 'undefined') {
+                discountPercent = Number(data.settings.discountPercent) || 0;
+                writeStorage(STORAGE_KEYS.DISCOUNT, discountPercent);
+              }
+              if (data.settings.shopConfig) {
+                shopConfig = Object.assign({}, DEFAULT_SHOP_CONFIG, data.settings.shopConfig);
+                writeStorage(STORAGE_KEYS.SHOP_CFG, shopConfig);
+                renderShopInfo();
+              }
+            }
+            renderMenu();
+            renderCartBar();
+            if (!el.cartModal.classList.contains('hidden')) renderCartModal();
+            if (!el.ownerModal.classList.contains('hidden')) renderOwnerPanel();
+          }, () => {
+            cloudConnected = false;
+            updateCloudBanner();
+          });
+        } catch (e) {
+          cloudConnected = false;
+          updateCloudBanner();
+        }
+      }
+
+      // App State
+      let menu = readStorage(STORAGE_KEYS.MENU, null);
+      if (!Array.isArray(menu) || menu.length === 0) {
+        menu = JSON.parse(JSON.stringify(DEFAULT_MENU));
+        writeStorage(STORAGE_KEYS.MENU, menu);
+      }
+      let cart = readStorage(STORAGE_KEYS.CART, []);
+      if (!Array.isArray(cart)) cart = [];
+      let shopQr = readStorage(STORAGE_KEYS.QR, '');
+      let shopBanner = readStorage(STORAGE_KEYS.BANNER, '');
+      let discountPercent = Number(readStorage(STORAGE_KEYS.DISCOUNT, 0)) || 0;
+      let ownerPin = String(readStorage(STORAGE_KEYS.PIN, DEFAULT_OWNER_PIN) || DEFAULT_OWNER_PIN);
+      let shopConfig = Object.assign({}, DEFAULT_SHOP_CONFIG, readStorage(STORAGE_KEYS.SHOP_CFG, {}) || {});
+      let cloudDb = null;
+      let cloudConnected = false;
+
+      let activeCategory = 'All';
+      let searchQuery = '';
+      let ownerSearchQuery = '';
+      let selectedSizes = {}; // itemId -> '7"' | '10"'
+      let orderType = 'Dine-in';
+      let paymentMethod = 'Cash';
+      let pendingConfirmAction = null;
+
+      // DOM Elements
+      const el = {
+        searchInput: document.getElementById('searchInput'),
+        categoryTabs: document.getElementById('categoryTabs'),
+        menuGrid: document.getElementById('menuGrid'),
+        emptyState: document.getElementById('emptyState'),
+        menuCountLabel: document.getElementById('menuCountLabel'),
+        resetFiltersBtn: document.getElementById('resetFiltersBtn'),
+        discountBannerBadge: document.getElementById('discountBannerBadge'),
+        cartBar: document.getElementById('cartBar'),
+        cartBarCount: document.getElementById('cartBarCount'),
+        cartBarTotal: document.getElementById('cartBarTotal'),
+        openCartBtn: document.getElementById('openCartBtn'),
+        cartModal: document.getElementById('cartModal'),
+        closeCartBtn: document.getElementById('closeCartBtn'),
+        cartItemsList: document.getElementById('cartItemsList'),
+        tableNumberField: document.getElementById('tableNumberField'),
+        tableNumberInput: document.getElementById('tableNumberInput'),
+        deliveryAddressField: document.getElementById('deliveryAddressField'),
+        deliveryAddressInput: document.getElementById('deliveryAddressInput'),
+        customerNameInput: document.getElementById('customerNameInput'),
+        orderNotesInput: document.getElementById('orderNotesInput'),
+        checkoutQrBox: document.getElementById('checkoutQrBox'),
+        checkoutQrImg: document.getElementById('checkoutQrImg'),
+        checkoutQrMissing: document.getElementById('checkoutQrMissing'),
+        cartSubtotal: document.getElementById('cartSubtotal'),
+        cartDiscountLabel: document.getElementById('cartDiscountLabel'),
+        cartDiscount: document.getElementById('cartDiscount'),
+        cartGrandTotal: document.getElementById('cartGrandTotal'),
+        sendWhatsappBtn: document.getElementById('sendWhatsappBtn'),
+        copyOrderBtn: document.getElementById('copyOrderBtn'),
+        clearCartBtn: document.getElementById('clearCartBtn'),
+        itemDetailModal: document.getElementById('itemDetailModal'),
+        closeDetailBtn: document.getElementById('closeDetailBtn'),
+        detailImg: document.getElementById('detailImg'),
+        detailPlaceholder: document.getElementById('detailPlaceholder'),
+        detailCategory: document.getElementById('detailCategory'),
+        detailName: document.getElementById('detailName'),
+        detailInfo: document.getElementById('detailInfo'),
+        detailPriceRow: document.getElementById('detailPriceRow'),
+        openOwnerBtn: document.getElementById('openOwnerBtn'),
+        pinModal: document.getElementById('pinModal'),
+        closePinBtn: document.getElementById('closePinBtn'),
+        pinInput: document.getElementById('pinInput'),
+        pinError: document.getElementById('pinError'),
+        submitPinBtn: document.getElementById('submitPinBtn'),
+        ownerModal: document.getElementById('ownerModal'),
+        closeOwnerBtn: document.getElementById('closeOwnerBtn'),
+        heroBanner: document.getElementById('heroBanner'),
+        bannerUploadInput: document.getElementById('bannerUploadInput'),
+        ownerBannerPreviewBox: document.getElementById('ownerBannerPreviewBox'),
+        ownerBannerPreviewImg: document.getElementById('ownerBannerPreviewImg'),
+        removeBannerBtn: document.getElementById('removeBannerBtn'),
+        qrUploadInput: document.getElementById('qrUploadInput'),
+        ownerQrPreviewBox: document.getElementById('ownerQrPreviewBox'),
+        ownerQrPreviewImg: document.getElementById('ownerQrPreviewImg'),
+        removeQrBtn: document.getElementById('removeQrBtn'),
+        cloudStatusBanner: document.getElementById('cloudStatusBanner'),
+        ownerDiscountInput: document.getElementById('ownerDiscountInput'),
+        saveDiscountBtn: document.getElementById('saveDiscountBtn'),
+        ownerNewPinInput: document.getElementById('ownerNewPinInput'),
+        savePinBtn: document.getElementById('savePinBtn'),
+        itemFormTitle: document.getElementById('itemFormTitle'),
+        cancelEditBtn: document.getElementById('cancelEditBtn'),
+        editItemId: document.getElementById('editItemId'),
+        itemNameInput: document.getElementById('itemNameInput'),
+        itemCategoryInput: document.getElementById('itemCategoryInput'),
+        itemPrice7Input: document.getElementById('itemPrice7Input'),
+        itemPrice10Input: document.getElementById('itemPrice10Input'),
+        itemDetailsInput: document.getElementById('itemDetailsInput'),
+        itemPhotoInput: document.getElementById('itemPhotoInput'),
+        itemInStockInput: document.getElementById('itemInStockInput'),
+        saveItemBtn: document.getElementById('saveItemBtn'),
+        ownerSearchInput: document.getElementById('ownerSearchInput'),
+        ownerItemCount: document.getElementById('ownerItemCount'),
+        ownerItemsList: document.getElementById('ownerItemsList'),
+        resetMenuBtn: document.getElementById('resetMenuBtn'),
+        confirmModal: document.getElementById('confirmModal'),
+        confirmTitle: document.getElementById('confirmTitle'),
+        confirmMessage: document.getElementById('confirmMessage'),
+        confirmCancelBtn: document.getElementById('confirmCancelBtn'),
+        confirmOkBtn: document.getElementById('confirmOkBtn'),
+        copyDevNumberBtn: document.getElementById('copyDevNumberBtn'),
+        headerShopName: document.getElementById('headerShopName'),
+        headerShopAddress: document.getElementById('headerShopAddress'),
+        headerAltPhoneLink: document.getElementById('headerAltPhoneLink'),
+        headerAltPhoneText: document.getElementById('headerAltPhoneText'),
+        bannerTitleText: document.getElementById('bannerTitleText'),
+        bannerSubtitleText: document.getElementById('bannerSubtitleText'),
+        bannerWhatsappLink: document.getElementById('bannerWhatsappLink'),
+        footerShopLine: document.getElementById('footerShopLine'),
+        deliveryNoteDisplay: document.getElementById('deliveryNoteDisplay'),
+        cfgShopName: document.getElementById('cfgShopName'),
+        cfgShopAddress: document.getElementById('cfgShopAddress'),
+        cfgShopWhatsapp: document.getElementById('cfgShopWhatsapp'),
+        cfgAltPhone: document.getElementById('cfgAltPhone'),
+        cfgBannerTitle: document.getElementById('cfgBannerTitle'),
+        cfgBannerSubtitle: document.getElementById('cfgBannerSubtitle'),
+        cfgDeliveryNote: document.getElementById('cfgDeliveryNote'),
+        saveShopConfigBtn: document.getElementById('saveShopConfigBtn'),
+        removeItemPhotoBtn: document.getElementById('removeItemPhotoBtn'),
+        toast: document.getElementById('toast')
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.add('hidden'), 2600);
+      }
+
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (e) {
+          showToast('Copy failed — please copy manually.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function compressImageFile(file, maxDim, callback) {
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const canvas = document.createElement('canvas');
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            callback(canvas.toDataURL('image/jpeg', 0.78));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function getItemSize(item) {
+        if (item.price7 !== null && item.price10 !== null) {
+          return selectedSizes[item.id] || '7"';
+        }
+        if (item.price7 !== null) {
+          return (item.category === 'Kulhad & Snacks') ? 'Regular' : '7"';
+        }
+        if (item.price10 !== null) return '10"';
+        return 'Regular';
+      }
+
+      function getItemPrice(item, size) {
+        if (size === '10"' && item.price10 !== null) return Number(item.price10);
+        if (item.price7 !== null) return Number(item.price7);
+        if (item.price10 !== null) return Number(item.price10);
+        return null;
+      }
+
+      function getCartTotals() {
+        const subtotal = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+        const discount = Math.round((subtotal * discountPercent) / 100);
+        const total = Math.max(0, subtotal - discount);
+        const count = cart.reduce((sum, c) => sum + c.qty, 0);
+        return { subtotal, discount, total, count };
+      }
+
+      function makeCartKey(itemId, size) {
+        const safeSize = String(size || 'reg').replace(/[^a-zA-Z0-9]/g, '');
+        return `${itemId}__${safeSize}`;
+      }
+
+      function renderShopInfo() {
+        document.title = `${shopConfig.shopName} — Direct WhatsApp Ordering`;
+        el.headerShopName.textContent = shopConfig.shopName;
+        el.headerShopAddress.textContent = shopConfig.shopAddress;
+        el.headerAltPhoneLink.href = `tel:${shopConfig.altPhone}`;
+        el.headerAltPhoneText.textContent = shopConfig.altPhone;
+        el.bannerTitleText.textContent = shopConfig.bannerTitle;
+        el.bannerSubtitleText.textContent = shopConfig.bannerSubtitle;
+        el.bannerWhatsappLink.href = `https://wa.me/${shopConfig.shopWhatsapp}`;
+        el.deliveryNoteDisplay.innerHTML = `ℹ️ <strong>Delivery Note:</strong> ${escapeHtml(shopConfig.deliveryNote)}`;
+        el.footerShopLine.innerHTML = `<span class="font-bold text-gray-800">${escapeHtml(shopConfig.shopName)}</span> • ${escapeHtml(shopConfig.shopAddress)} • WhatsApp: <a href="https://wa.me/${encodeURIComponent(shopConfig.shopWhatsapp)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-orange-700 hover:underline">${escapeHtml(shopConfig.shopWhatsapp)}</a> • Call / Alt: <a href="tel:${encodeURIComponent(shopConfig.altPhone)}" class="font-semibold text-orange-700 hover:underline">${escapeHtml(shopConfig.altPhone)}</a>`;
+      }
+
+      function addToCart(itemId, size) {
+        const item = menu.find(m => m.id === itemId);
+        if (!item || !item.inStock) return;
+        const price = getItemPrice(item, size);
+        if (price === null || price <= 0) {
+          showToast('Price not set yet for this item.');
+          return;
+        }
+        const key = makeCartKey(itemId, size);
+        const existing = cart.find(c => c.key === key);
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          cart.push({ key, itemId, name: item.name, size, price, qty: 1 });
+        }
+        writeStorage(STORAGE_KEYS.CART, cart);
+        renderMenu();
+        renderCartBar();
+        if (!el.cartModal.classList.contains('hidden')) renderCartModal();
+      }
+
+      function updateCartQty(key, delta) {
+        const idx = cart.findIndex(c => c.key === key);
+        if (idx === -1) return;
+        cart[idx].qty += delta;
+        if (cart[idx].qty <= 0) {
+          cart.splice(idx, 1);
+        }
+        writeStorage(STORAGE_KEYS.CART, cart);
+        renderMenu();
+        renderCartBar();
+        renderCartModal();
+      }
+
+      function renderCategoryTabs() {
+        el.categoryTabs.innerHTML = '';
+        CATEGORIES.forEach(cat => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isActive = cat === activeCategory;
+          btn.className = `shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+            isActive
+              ? 'bg-orange-600 text-white shadow-sm'
+              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+          }`;
+          btn.textContent = cat;
+          btn.addEventListener('click', () => {
+            activeCategory = cat;
+            renderCategoryTabs();
+            renderMenu();
+          });
+          el.categoryTabs.appendChild(btn);
+        });
+      }
+
+      function renderMenu() {
+        if (discountPercent > 0) {
+          el.discountBannerBadge.textContent = `• ${discountPercent}% Direct Order Off`;
+          el.discountBannerBadge.classList.remove('hidden');
+        } else {
+          el.discountBannerBadge.classList.add('hidden');
+        }
+
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = menu.filter(item => {
+          const matchesCat = activeCategory === 'All' || item.category === activeCategory;
+          const matchesQ = !q || item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || (item.details && item.details.toLowerCase().includes(q));
+          return matchesCat && matchesQ;
+        });
+
+        el.menuCountLabel.textContent = `Showing ${filtered.length} of ${menu.length} items`;
+        el.menuGrid.innerHTML = '';
+
+        if (filtered.length === 0) {
+          el.emptyState.classList.remove('hidden');
+          return;
+        }
+        el.emptyState.classList.add('hidden');
+
+        filtered.forEach(item => {
+          const activeSize = getItemSize(item);
+          const activePrice = getItemPrice(item, activeSize);
+          const hasDualSize = item.price7 !== null && item.price10 !== null;
+          const cartKey = makeCartKey(item.id, activeSize);
+          const inCart = cart.find(c => c.key === cartKey);
+
+          const card = document.createElement('div');
+          card.className = `bg-white rounded-2xl border ${item.inStock ? 'border-gray-200/80' : 'border-gray-200 opacity-80'} shadow-xs overflow-hidden flex flex-col justify-between transition hover:shadow-md`;
+
+          const topHtml = `
+            <div class="p-4 flex gap-3.5">
+              <button type="button" data-action="detail" data-id="${item.id}" class="w-20 h-20 rounded-xl bg-orange-50 border border-orange-100 shrink-0 overflow-hidden flex items-center justify-center text-3xl">
+                ${item.image ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />` : '🍕'}
+              </button>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-orange-600">${escapeHtml(item.category)}</span>
+                  ${!item.inStock ? `<span class="px-2 py-0.5 rounded-full bg-red-50 text-red-600 text-[10px] font-bold shrink-0">${item.unverifiedPrice && activePrice === null ? 'Price Pending' : 'Out of Stock'}</span>` : ''}
+                </div>
+                <h3 class="text-sm font-bold text-gray-900 mt-0.5 leading-snug">${escapeHtml(item.name)}</h3>
+                ${item.details ? `<p class="text-xs text-gray-500 mt-1 line-clamp-2">${escapeHtml(item.details)}</p>` : ''}
+                <button type="button" data-action="detail" data-id="${item.id}" class="mt-1 text-[11px] font-semibold text-orange-600 hover:underline">More info</button>
+              </div>
+            </div>
+          `;
+
+          let sizeHtml = '';
+          if (hasDualSize) {
+            sizeHtml = `
+              <div class="px-4 pb-2 flex items-center gap-2">
+                <button type="button" data-action="size" data-id="${item.id}" data-size='7"' class="flex-1 py-1.5 rounded-lg text-xs font-bold border transition ${activeSize === '7"' ? 'bg-orange-50 border-orange-500 text-orange-700' : 'bg-gray-50 border-gray-200 text-gray-600'}">7" — ₹${item.price7}</button>
+                <button type="button" data-action="size" data-id="${item.id}" data-size='10"' class="flex-1 py-1.5 rounded-lg text-xs font-bold border transition ${activeSize === '10"' ? 'bg-orange-50 border-orange-500 text-orange-700' : 'bg-gray-50 border-gray-200 text-gray-600'}">10" — ₹${item.price10}</button>
+              </div>
+            `;
+          }
+
+          let actionHtml = '';
+          if (!item.inStock || activePrice === null) {
+            actionHtml = `
+              <div class="px-4 py-3 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
+                <span class="text-sm font-bold text-gray-500">${activePrice !== null ? '₹' + activePrice : 'Price TBD'}</span>
+                <span class="text-xs font-semibold text-gray-400">Unavailable</span>
+              </div>
+            `;
+          } else if (inCart) {
+            actionHtml = `
+              <div class="px-4 py-3 bg-orange-50/50 border-t border-orange-100 flex items-center justify-between">
+                <span class="text-base font-extrabold text-gray-900">₹${activePrice}</span>
+                <div class="inline-flex items-center rounded-xl bg-orange-600 text-white font-bold text-sm overflow-hidden shadow-xs">
+                  <button type="button" data-action="dec" data-key="${cartKey}" class="px-3 py-1.5 hover:bg-orange-700 transition">−</button>
+                  <span class="px-2.5 text-xs">${inCart.qty}</span>
+                  <button type="button" data-action="inc" data-key="${cartKey}" class="px-3 py-1.5 hover:bg-orange-700 transition">+</button>
+                </div>
+              </div>
+            `;
+          } else {
+            actionHtml = `
+              <div class="px-4 py-3 bg-gray-50/70 border-t border-gray-100 flex items-center justify-between">
+                <div>
+                  <span class="text-base font-extrabold text-gray-900">₹${activePrice}</span>
+                  <span class="text-[11px] text-gray-500 ml-1">(${escapeHtml(activeSize)})</span>
+                </div>
+                <button type="button" data-action="add" data-id="${item.id}" class="px-4 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-xs transition">
+                  + Add
+                </button>
+              </div>
+            `;
+          }
+
+          card.innerHTML = topHtml + sizeHtml + actionHtml;
+          el.menuGrid.appendChild(card);
+        });
+      }
+
+      function renderCartBar() {
+        const { total, count } = getCartTotals();
+        if (count > 0) {
+          el.cartBarCount.textContent = count;
+          el.cartBarTotal.textContent = `₹${total}`;
+          el.cartBar.classList.remove('hidden');
+        } else {
+          el.cartBar.classList.add('hidden');
+        }
+      }
+
+      function renderCartModal() {
+        const { subtotal, discount, total } = getCartTotals();
+        el.cartItemsList.innerHTML = '';
+
+        if (cart.length === 0) {
+          el.cartItemsList.innerHTML = `
+            <div class="text-center py-6 bg-gray-50 rounded-xl border border-dashed border-gray-200">
+              <p class="text-sm font-semibold text-gray-700">Your cart is empty</p>
+              <p class="text-xs text-gray-500 mt-1">Add pizzas or snacks from the menu to order.</p>
+            </div>
+          `;
+        } else {
+          cart.forEach(c => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-3 bg-gray-50 rounded-xl p-3 border border-gray-100';
+            row.innerHTML = `
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-gray-900 truncate">${escapeHtml(c.name)}</div>
+                <div class="text-xs text-gray-500">${escapeHtml(c.size)} • ₹${c.price} each</div>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <div class="inline-flex items-center rounded-lg bg-white border border-gray-200 font-bold text-xs">
+                  <button type="button" data-cart-action="dec" data-key="${c.key}" class="px-2.5 py-1.5 hover:bg-gray-100">−</button>
+                  <span class="px-2">${c.qty}</span>
+                  <button type="button" data-cart-action="inc" data-key="${c.key}" class="px-2.5 py-1.5 hover:bg-gray-100">+</button>
+                </div>
+                <div class="w-14 text-right text-sm font-extrabold text-gray-900">₹${c.price * c.qty}</div>
+              </div>
+            `;
+            el.cartItemsList.appendChild(row);
+          });
+        }
+
+        // Order Type & Payment buttons
+        document.querySelectorAll('.order-type-btn').forEach(btn => {
+          const active = btn.dataset.orderType === orderType;
+          btn.className = `order-type-btn py-2 px-2 rounded-xl border text-xs font-semibold transition ${
+            active ? 'bg-orange-600 text-white border-orange-600' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+          }`;
+        });
+        el.tableNumberField.classList.toggle('hidden', orderType !== 'Dine-in');
+        el.deliveryAddressField.classList.toggle('hidden', orderType !== 'Home Delivery');
+
+        document.querySelectorAll('.payment-btn').forEach(btn => {
+          const active = btn.dataset.payment === paymentMethod;
+          btn.className = `payment-btn py-2 px-3 rounded-xl border text-xs font-semibold transition ${
+            active ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+          }`;
+        });
+
+        if (paymentMethod === 'UPI / QR at Shop') {
+          if (shopQr) {
+            el.checkoutQrImg.src = shopQr;
+            el.checkoutQrBox.classList.remove('hidden');
+            el.checkoutQrMissing.classList.add('hidden');
+          } else {
+            el.checkoutQrBox.classList.add('hidden');
+            el.checkoutQrMissing.classList.remove('hidden');
+          }
+        } else {
+          el.checkoutQrBox.classList.add('hidden');
+          el.checkoutQrMissing.classList.add('hidden');
+        }
+
+        el.cartSubtotal.textContent = `₹${subtotal}`;
+        el.cartDiscountLabel.textContent = discountPercent > 0 ? `Direct Order Discount (${discountPercent}%)` : 'Direct Order Discount';
+        el.cartDiscount.textContent = `-₹${discount}`;
+        el.cartGrandTotal.textContent = `₹${total}`;
+      }
+
+      function buildWhatsAppOrderText() {
+        if (cart.length === 0) {
+          showToast('Please add at least one item to your cart.');
+          return null;
+        }
+        if (orderType === 'Dine-in' && !el.tableNumberInput.value.trim()) {
+          showToast('Please enter your Table Number.');
+          el.tableNumberInput.focus();
+          return null;
+        }
+        if (orderType === 'Home Delivery' && !el.deliveryAddressInput.value.trim()) {
+          showToast('Please enter your Delivery Address.');
+          el.deliveryAddressInput.focus();
+          return null;
+        }
+
+        const { subtotal, discount, total } = getCartTotals();
+        const lines = [
+          `*New Order — ${shopConfig.shopName}*`,
+          `📍 ${shopConfig.shopAddress}`,
+          '',
+          '*Items:*'
+        ];
+        cart.forEach((c, idx) => {
+          lines.push(`${idx + 1}. ${c.name} (${c.size}) x ${c.qty} = ₹${c.price * c.qty}`);
+        });
+        lines.push('');
+        lines.push(`Subtotal: ₹${subtotal}`);
+        if (discount > 0) {
+          lines.push(`Direct Order Discount (${discountPercent}%): -₹${discount}`);
+        }
+        lines.push(`*Total Payable: ₹${total}*`);
+        lines.push('');
+        lines.push(`*Order Type:* ${orderType}`);
+        if (orderType === 'Dine-in') {
+          lines.push(`*Table No:* ${el.tableNumberInput.value.trim()}`);
+        } else if (orderType === 'Home Delivery') {
+          lines.push(`*Address:* ${el.deliveryAddressInput.value.trim()}`);
+        }
+        lines.push(`*Payment:* ${paymentMethod}`);
+        if (el.customerNameInput.value.trim()) {
+          lines.push(`*Customer:* ${el.customerNameInput.value.trim()}`);
+        }
+        if (el.orderNotesInput.value.trim()) {
+          lines.push(`*Note:* ${el.orderNotesInput.value.trim()}`);
+        }
+        return lines.join('\n');
+      }
+
+      // Owner Panel Logic
+      function populateCategorySelect() {
+        el.itemCategoryInput.innerHTML = '';
+        CATEGORIES.filter(c => c !== 'All').forEach(cat => {
+          const opt = document.createElement('option');
+          opt.value = cat;
+          opt.textContent = cat;
+          el.itemCategoryInput.appendChild(opt);
+        });
+      }
+
+      function renderOwnerPanel() {
+        el.ownerDiscountInput.value = discountPercent;
+        el.cfgShopName.value = shopConfig.shopName;
+        el.cfgShopAddress.value = shopConfig.shopAddress;
+        el.cfgShopWhatsapp.value = shopConfig.shopWhatsapp;
+        el.cfgAltPhone.value = shopConfig.altPhone;
+        el.cfgBannerTitle.value = shopConfig.bannerTitle;
+        el.cfgBannerSubtitle.value = shopConfig.bannerSubtitle;
+        el.cfgDeliveryNote.value = shopConfig.deliveryNote;
+        if (shopQr) {
+          el.ownerQrPreviewImg.src = shopQr;
+          el.ownerQrPreviewBox.classList.remove('hidden');
+        } else {
+          el.ownerQrPreviewBox.classList.add('hidden');
+        }
+        if (shopBanner) {
+          el.ownerBannerPreviewImg.src = shopBanner;
+          el.ownerBannerPreviewBox.classList.remove('hidden');
+        } else {
+          el.ownerBannerPreviewBox.classList.add('hidden');
+        }
+
+        const q = ownerSearchQuery.trim().toLowerCase();
+        const list = menu.filter(m => !q || m.name.toLowerCase().includes(q) || m.category.toLowerCase().includes(q));
+        el.ownerItemCount.textContent = menu.length;
+        el.ownerItemsList.innerHTML = '';
+
+        list.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'py-3 flex items-center justify-between gap-3';
+          const priceLabel = item.price7 !== null && item.price10 !== null
+            ? `7": ₹${item.price7} | 10": ₹${item.price10}`
+            : item.price7 !== null ? `₹${item.price7}` : 'Price TBD';
+
+          row.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <div class="w-10 h-10 rounded-lg bg-orange-50 flex items-center justify-center shrink-0 overflow-hidden text-lg">
+                ${item.image ? `<img src="${item.image}" alt="" class="w-full h-full object-cover" />` : '🍕'}
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-gray-900 truncate">${escapeHtml(item.name)}</div>
+                <div class="text-[11px] text-gray-500">${escapeHtml(item.category)} • ${priceLabel}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-owner-action="toggle" data-id="${item.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${item.inStock ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-red-50 text-red-600 hover:bg-red-100'}">
+                ${item.inStock ? 'In Stock' : 'Out'}
+              </button>
+              <button type="button" data-owner-action="edit" data-id="${item.id}" class="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-semibold">Edit</button>
+              <button type="button" data-owner-action="delete" data-id="${item.id}" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-semibold">Del</button>
+            </div>
+          `;
+          el.ownerItemsList.appendChild(row);
+        });
+      }
+
+      function resetItemForm() {
+        el.editItemId.value = '';
+        el.itemFormTitle.textContent = '2. Add New Menu Item';
+        el.cancelEditBtn.classList.add('hidden');
+        el.itemNameInput.value = '';
+        el.itemCategoryInput.value = 'Fantastic Range';
+        el.itemPrice7Input.value = '';
+        el.itemPrice10Input.value = '';
+        el.itemDetailsInput.value = '';
+        el.itemPhotoInput.value = '';
+        el.itemInStockInput.checked = true;
+        el.removeItemPhotoBtn.classList.add('hidden');
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        el.confirmTitle.textContent = title;
+        el.confirmMessage.textContent = message;
+        pendingConfirmAction = onConfirm;
+        el.confirmModal.classList.remove('hidden');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Event Listeners
+      el.searchInput.addEventListener('input', e => {
+        searchQuery = e.target.value;
+        renderMenu();
+      });
+
+      el.resetFiltersBtn.addEventListener('click', () => {
+        activeCategory = 'All';
+        searchQuery = '';
+        el.searchInput.value = '';
+        renderCategoryTabs();
+        renderMenu();
+      });
+
+      el.menuGrid.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        if (action === 'size') {
+          selectedSizes[id] = btn.dataset.size;
+          renderMenu();
+        } else if (action === 'add') {
+          const item = menu.find(m => m.id === id);
+          if (item) addToCart(id, getItemSize(item));
+        } else if (action === 'inc') {
+          updateCartQty(btn.dataset.key, 1);
+        } else if (action === 'dec') {
+          updateCartQty(btn.dataset.key, -1);
+        } else if (action === 'detail') {
+          const item = menu.find(m => m.id === id);
+          if (!item) return;
+          el.detailCategory.textContent = item.category;
+          el.detailName.textContent = item.name;
+          el.detailInfo.textContent = item.details || 'Freshly prepared at Pizza Dome.';
+          if (item.image) {
+            el.detailImg.src = item.image;
+            el.detailImg.classList.remove('hidden');
+            el.detailPlaceholder.classList.add('hidden');
+          } else {
+            el.detailImg.classList.add('hidden');
+            el.detailPlaceholder.classList.remove('hidden');
+          }
+          if (item.price7 !== null && item.price10 !== null) {
+            el.detailPriceRow.textContent = `7": ₹${item.price7}  |  10": ₹${item.price10}`;
+          } else if (item.price7 !== null) {
+            el.detailPriceRow.textContent = `Price: ₹${item.price7}`;
+          } else {
+            el.detailPriceRow.textContent = 'Price pending confirmation at shop';
+          }
+          el.itemDetailModal.classList.remove('hidden');
+        }
+      });
+
+      el.closeDetailBtn.addEventListener('click', () => el.itemDetailModal.classList.add('hidden'));
+      el.itemDetailModal.addEventListener('click', e => {
+        if (e.target === el.itemDetailModal) el.itemDetailModal.classList.add('hidden');
+      });
+
+      el.openCartBtn.addEventListener('click', () => {
+        renderCartModal();
+        el.cartModal.classList.remove('hidden');
+      });
+      el.closeCartBtn.addEventListener('click', () => el.cartModal.classList.add('hidden'));
+      el.cartModal.addEventListener('click', e => {
+        if (e.target === el.cartModal) el.cartModal.classList.add('hidden');
+      });
+
+      el.cartItemsList.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-cart-action]');
+        if (!btn) return;
+        updateCartQty(btn.dataset.key, btn.dataset.cartAction === 'inc' ? 1 : -1);
+      });
+
+      document.querySelectorAll('.order-type-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          orderType = btn.dataset.orderType;
+          renderCartModal();
+        });
+      });
+
+      document.querySelectorAll('.payment-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          paymentMethod = btn.dataset.payment;
+          renderCartModal();
+        });
+      });
+
+      el.sendWhatsappBtn.addEventListener('click', () => {
+        const text = buildWhatsAppOrderText();
+        if (!text) return;
+        const waNum = (shopConfig.shopWhatsapp || SHOP_WHATSAPP).replace(/\D/g, '');
+        const url = `https://wa.me/${waNum}?text=${encodeURIComponent(text)}`;
+        const win = window.open(url, '_blank', 'noopener,noreferrer');
+        if (!win) {
+          copyText(text, 'Popup blocked — order copied! Paste it in WhatsApp.');
+        }
+      });
+
+      el.copyOrderBtn.addEventListener('click', () => {
+        const text = buildWhatsAppOrderText();
+        if (text) copyText(text, 'Order copied to clipboard!');
+      });
+
+      el.clearCartBtn.addEventListener('click', () => {
+        if (cart.length === 0) return;
+        openConfirm('Clear Cart', 'Remove all items from your cart?', () => {
+          cart = [];
+          writeStorage(STORAGE_KEYS.CART, cart);
+          renderMenu();
+          renderCartBar();
+          renderCartModal();
+          showToast('Cart cleared');
+        });
+      });
+
+      el.copyDevNumberBtn.addEventListener('click', () => {
+        copyText('9936182239', 'Developer number 9936182239 copied!');
+      });
+
+      // PIN & Owner Modal
+      el.openOwnerBtn.addEventListener('click', () => {
+        el.pinInput.value = '';
+        el.pinError.classList.add('hidden');
+        el.pinModal.classList.remove('hidden');
+        setTimeout(() => el.pinInput.focus(), 50);
+      });
+
+      el.closePinBtn.addEventListener('click', () => el.pinModal.classList.add('hidden'));
+
+      function verifyPin() {
+        if (el.pinInput.value.trim() === ownerPin) {
+          el.pinModal.classList.add('hidden');
+          resetItemForm();
+          renderOwnerPanel();
+          el.ownerModal.classList.remove('hidden');
+        } else {
+          el.pinError.classList.remove('hidden');
+        }
+      }
+      el.submitPinBtn.addEventListener('click', verifyPin);
+      el.pinInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') verifyPin();
+      });
+
+      el.closeOwnerBtn.addEventListener('click', () => {
+        el.ownerModal.classList.add('hidden');
+        renderMenu();
+      });
+
+      function renderBanner() {
+        if (!el.heroBanner) return;
+        if (shopBanner) {
+          el.heroBanner.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.58), rgba(0,0,0,0.58)), url("${shopBanner}")`;
+        } else {
+          el.heroBanner.style.backgroundImage = '';
+        }
+      }
+
+      el.bannerUploadInput.addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        compressImageFile(file, 900, dataUrl => {
+          shopBanner = dataUrl;
+          writeStorage(STORAGE_KEYS.BANNER, shopBanner);
+          syncStoreToCloud();
+          renderBanner();
+          renderOwnerPanel();
+          showToast('Banner photo updated live!');
+        });
+      });
+
+      el.removeBannerBtn.addEventListener('click', () => {
+        shopBanner = '';
+        writeStorage(STORAGE_KEYS.BANNER, '');
+        syncStoreToCloud();
+        el.bannerUploadInput.value = '';
+        renderBanner();
+        renderOwnerPanel();
+        showToast('Banner photo removed');
+      });
+
+      el.qrUploadInput.addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        compressImageFile(file, 450, dataUrl => {
+          shopQr = dataUrl;
+          writeStorage(STORAGE_KEYS.QR, shopQr);
+          syncStoreToCloud();
+          renderOwnerPanel();
+          showToast('Shop UPI QR code saved!');
+        });
+      });
+
+      el.removeQrBtn.addEventListener('click', () => {
+        shopQr = '';
+        writeStorage(STORAGE_KEYS.QR, '');
+        syncStoreToCloud();
+        el.qrUploadInput.value = '';
+        renderOwnerPanel();
+        showToast('UPI QR code removed');
+      });
+
+      el.saveDiscountBtn.addEventListener('click', () => {
+        const val = Math.max(0, Math.min(90, Number(el.ownerDiscountInput.value) || 0));
+        discountPercent = val;
+        writeStorage(STORAGE_KEYS.DISCOUNT, discountPercent);
+        syncStoreToCloud();
+        renderMenu();
+        renderCartBar();
+        showToast(`Direct order discount set to ${discountPercent}%`);
+      });
+
+      el.cancelEditBtn.addEventListener('click', resetItemForm);
+
+      el.saveItemBtn.addEventListener('click', () => {
+        const name = el.itemNameInput.value.trim();
+        const category = el.itemCategoryInput.value;
+        const p7Raw = el.itemPrice7Input.value.trim();
+        const p10Raw = el.itemPrice10Input.value.trim();
+        const price7 = p7Raw === '' ? null : Number(p7Raw);
+        const price10 = p10Raw === '' ? null : Number(p10Raw);
+        const details = el.itemDetailsInput.value.trim();
+        const inStock = el.itemInStockInput.checked;
+        const editId = el.editItemId.value;
+
+        if (!name) {
+          showToast('Please enter an item name.');
+          return;
+        }
+        if (price7 === null && price10 === null) {
+          showToast('Please enter at least one price.');
+          return;
+        }
+
+        const commitSave = imageData => {
+          if (editId) {
+            const idx = menu.findIndex(m => m.id === editId);
+            if (idx !== -1) {
+              menu[idx] = {
+                ...menu[idx],
+                name,
+                category,
+                price7,
+                price10,
+                details,
+                inStock,
+                unverifiedPrice: false,
+                image: imageData !== null ? imageData : menu[idx].image
+              };
+            }
+            showToast('Item updated!');
+          } else {
+            menu.unshift({
+              id: 'custom_' + Date.now(),
+              name,
+              category,
+              price7,
+              price10,
+              inStock,
+              details,
+              image: imageData || '',
+              unverifiedPrice: false
+            });
+            showToast('New item added!');
+          }
+          writeStorage(STORAGE_KEYS.MENU, menu);
+          syncStoreToCloud();
+          resetItemForm();
+          renderOwnerPanel();
+          renderMenu();
+        };
+
+        const photoFile = el.itemPhotoInput.files[0];
+        if (photoFile) {
+          compressImageFile(photoFile, 400, dataUrl => commitSave(dataUrl));
+        } else {
+          commitSave(null);
+        }
+      });
+
+      el.ownerSearchInput.addEventListener('input', e => {
+        ownerSearchQuery = e.target.value;
+        renderOwnerPanel();
+      });
+
+      el.ownerItemsList.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-owner-action]');
+        if (!btn) return;
+        const action = btn.dataset.ownerAction;
+        const id = btn.dataset.id;
+        const idx = menu.findIndex(m => m.id === id);
+        if (idx === -1) return;
+
+        if (action === 'toggle') {
+          if (!menu[idx].inStock && menu[idx].price7 === null && menu[idx].price10 === null) {
+            showToast('Set a price via Edit before marking In Stock.');
+            return;
+          }
+          menu[idx].inStock = !menu[idx].inStock;
+          writeStorage(STORAGE_KEYS.MENU, menu);
+          syncStoreToCloud();
+          renderOwnerPanel();
+          renderMenu();
+        } else if (action === 'edit') {
+          const item = menu[idx];
+          el.editItemId.value = item.id;
+          el.itemFormTitle.textContent = `Editing: ${item.name}`;
+          el.cancelEditBtn.classList.remove('hidden');
+          el.itemNameInput.value = item.name;
+          el.itemCategoryInput.value = item.category;
+          el.itemPrice7Input.value = item.price7 !== null ? item.price7 : '';
+          el.itemPrice10Input.value = item.price10 !== null ? item.price10 : '';
+          el.itemDetailsInput.value = item.details || '';
+          el.itemInStockInput.checked = item.inStock;
+          el.itemPhotoInput.value = '';
+          el.removeItemPhotoBtn.classList.toggle('hidden', !item.image);
+          el.itemNameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else if (action === 'delete') {
+          openConfirm('Delete Item', `Delete "${menu[idx].name}" from the menu?`, () => {
+            menu.splice(idx, 1);
+            writeStorage(STORAGE_KEYS.MENU, menu);
+            syncStoreToCloud();
+            renderOwnerPanel();
+            renderMenu();
+            showToast('Item deleted');
+          });
+        }
+      });
+
+      el.resetMenuBtn.addEventListener('click', () => {
+        openConfirm('Reset Menu', 'Restore the original Pizza Dome flyer menu? Custom items and photos will be removed.', () => {
+          menu = JSON.parse(JSON.stringify(DEFAULT_MENU));
+          writeStorage(STORAGE_KEYS.MENU, menu);
+          syncStoreToCloud();
+          renderOwnerPanel();
+          renderMenu();
+          showToast('Menu reset to default');
+        });
+      });
+
+      el.confirmCancelBtn.addEventListener('click', () => {
+        pendingConfirmAction = null;
+        el.confirmModal.classList.add('hidden');
+      });
+      el.confirmOkBtn.addEventListener('click', () => {
+        el.confirmModal.classList.add('hidden');
+        if (typeof pendingConfirmAction === 'function') {
+          pendingConfirmAction();
+          pendingConfirmAction = null;
+        }
+      });
+
+      el.savePinBtn.addEventListener('click', () => {
+        const newPin = el.ownerNewPinInput.value.trim();
+        if (!/^\d{4,6}$/.test(newPin)) {
+          showToast('Enter a 4 to 6 digit numeric PIN.');
+          return;
+        }
+        ownerPin = newPin;
+        writeStorage(STORAGE_KEYS.PIN, ownerPin);
+        syncStoreToCloud();
+        el.ownerNewPinInput.value = '';
+        showToast('Owner PIN updated!');
+      });
+
+      el.saveShopConfigBtn.addEventListener('click', () => {
+        shopConfig = {
+          shopName: el.cfgShopName.value.trim() || DEFAULT_SHOP_CONFIG.shopName,
+          shopAddress: el.cfgShopAddress.value.trim() || DEFAULT_SHOP_CONFIG.shopAddress,
+          shopWhatsapp: el.cfgShopWhatsapp.value.trim() || DEFAULT_SHOP_CONFIG.shopWhatsapp,
+          altPhone: el.cfgAltPhone.value.trim() || DEFAULT_SHOP_CONFIG.altPhone,
+          bannerTitle: el.cfgBannerTitle.value.trim() || DEFAULT_SHOP_CONFIG.bannerTitle,
+          bannerSubtitle: el.cfgBannerSubtitle.value.trim() || DEFAULT_SHOP_CONFIG.bannerSubtitle,
+          deliveryNote: el.cfgDeliveryNote.value.trim() || DEFAULT_SHOP_CONFIG.deliveryNote
+        };
+        writeStorage(STORAGE_KEYS.SHOP_CFG, shopConfig);
+        syncStoreToCloud();
+        renderShopInfo();
+        showToast('Shop details saved!');
+      });
+
+      el.removeItemPhotoBtn.addEventListener('click', () => {
+        const editId = el.editItemId.value;
+        if (!editId) return;
+        const idx = menu.findIndex(m => m.id === editId);
+        if (idx !== -1) {
+          menu[idx].image = '';
+          writeStorage(STORAGE_KEYS.MENU, menu);
+          syncStoreToCloud();
+          el.removeItemPhotoBtn.classList.add('hidden');
+          renderOwnerPanel();
+          renderMenu();
+          showToast('Item photo removed');
+        }
+      });
+
+      // Init
+      renderShopInfo();
+      populateCategorySelect();
+      renderCategoryTabs();
+      renderBanner();
+      renderMenu();
+      renderCartBar();
+      initFirebase();
+    })();
+  </script>
+</body>
+</html>
