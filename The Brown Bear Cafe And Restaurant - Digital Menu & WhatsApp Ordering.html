@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Brown Bear Cafe And Restaurant - Digital Menu &amp; WhatsApp Ordering</title>
+  <style>
+    :root {
+      --bg: #faf6f1;
+      --surface: #ffffff;
+      --surface-soft: #f4ece3;
+      --primary: #4a2c1d;
+      --primary-dark: #2f1a10;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --text: #1f1612;
+      --muted: #6b5a52;
+      --border: #e6d8cc;
+      --veg: #15803d;
+      --nonveg: #b91c1c;
+      --whatsapp: #16a34a;
+      --upi: #4f46e5;
+      --shadow: 0 4px 16px rgba(74, 44, 29, 0.08);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 100px;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 14px 16px 12px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: #e6d5c7;
+      margin-top: 3px;
+    }
+
+    .table-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.4);
+    }
+
+    .search-wrap {
+      max-width: 760px;
+      margin: 11px auto 0;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border-radius: 10px;
+      border: none;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.95rem;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    /* Container */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 12px 14px;
+    }
+
+    /* Order Mode Bar */
+    .mode-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .mode-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mode-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .table-input-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .table-input-inline select,
+    .table-input-inline input {
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.82rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    /* Filter Row */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .veg-toggle {
+      display: flex;
+      gap: 6px;
+    }
+
+    .veg-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .veg-pill.active {
+      border-color: var(--veg);
+      background: #dcfce7;
+      color: var(--veg);
+    }
+
+    /* Category Pills */
+    .cat-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 0 10px;
+      scrollbar-width: none;
+    }
+
+    .cat-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      flex: 0 0 auto;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .cat-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Menu Section */
+    .section-heading {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 14px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .menu-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(74, 44, 29, 0.04);
+    }
+
+    .item-card.out-of-stock {
+      opacity: 0.58;
+      background: #f5f2ef;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .diet-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .diet-mark {
+      width: 14px;
+      height: 14px;
+      border: 1.5px solid var(--veg);
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .diet-mark::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--veg);
+    }
+
+    .diet-mark.nonveg {
+      border-color: var(--nonveg);
+    }
+
+    .diet-mark.nonveg::after {
+      background: var(--nonveg);
+    }
+
+    .bestseller-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: #92400e;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .item-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .item-desc {
+      font-size: 0.77rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .item-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .price-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .item-price {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .variant-pills {
+      display: flex;
+      gap: 5px;
+    }
+
+    .var-btn {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .var-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .add-btn {
+      background: var(--surface-soft);
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      padding: 7px 16px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .add-btn:active {
+      transform: scale(0.97);
+    }
+
+    .qty-control {
+      display: inline-flex;
+      align-items: center;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .qty-btn {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      cursor: pointer;
+    }
+
+    .qty-val {
+      min-width: 22px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .stock-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--nonveg);
+      background: #fee2e2;
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    /* Sticky Cart Bar */
+    .cart-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 736px;
+      background: var(--primary-dark);
+      color: #fff;
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      z-index: 60;
+      cursor: pointer;
+    }
+
+    .cart-bar.visible {
+      display: flex;
+    }
+
+    .cart-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cart-count {
+      font-size: 0.78rem;
+      color: #e6d5c7;
+    }
+
+    .cart-total {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .cart-cta {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Footer */
+    .footer {
+      max-width: 760px;
+      margin: 26px auto 10px;
+      padding: 18px 14px;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .footer-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .review-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--accent);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-decoration: none;
+    }
+
+    .admin-trigger {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .dev-credit {
+      margin-top: 8px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 10, 8, 0.6);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 20px 20px 0 0;
+      padding: 18px 16px 24px;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    @media (min-width: 640px) {
+      .modal-sheet {
+        border-radius: 18px;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .close-btn {
+      background: var(--surface-soft);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: var(--primary);
+    }
+
+    .cart-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px dashed var(--border);
+      gap: 8px;
+    }
+
+    .form-group {
+      margin-top: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    .bill-box {
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 14px;
+    }
+
+    .bill-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 5px;
+    }
+
+    .bill-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      margin-top: 6px;
+    }
+
+    .btn-block {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      margin-top: 10px;
+    }
+
+    .btn-whatsapp {
+      background: var(--whatsapp);
+      color: #fff;
+    }
+
+    .btn-upi {
+      background: var(--upi);
+      color: #fff;
+    }
+
+    .upi-copy-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #eef2ff;
+      border: 1px dashed #818cf8;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-top: 8px;
+      font-size: 0.82rem;
+    }
+
+    .copy-mini-btn {
+      background: var(--upi);
+      color: #fff;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .confirm-box {
+      text-align: center;
+      padding: 14px 4px;
+    }
+
+    .confirm-icon {
+      font-size: 2.5rem;
+      margin-bottom: 8px;
+    }
+
+    /* Admin Panel */
+    .admin-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+
+    .admin-tab {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .admin-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .admin-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .qr-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      background: #fff;
+    }
+
+    .qr-card img {
+      width: 110px;
+      height: 110px;
+      display: block;
+      margin: 6px auto;
+    }
+
+    .qr-dl-link {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-top">
+      <div>
+        <div class="brand-title">
+          <span>🐻</span>
+          <span id="headerShopName">The Brown Bear Cafe And Restaurant</span>
+        </div>
+        <div class="brand-sub" id="headerShopMeta">
+          Plot 7, Budheshwar Chauraha, Rajajipuram, Lucknow • 12:00 PM - 11:00 PM
+        </div>
+      </div>
+      <div class="table-badge" id="tableBadge">Dine-In / Takeaway</div>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" class="search-input" placeholder="Search paneer, noodles, coffee, pizza..." />
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Order Mode Bar -->
+    <section class="mode-card" id="modeCard">
+      <div class="mode-pills">
+        <button class="mode-btn active" id="btnDineIn" onclick="setOrderMode('Dine-In')">🍽️ Dine-In</button>
+        <button class="mode-btn" id="btnTakeaway" onclick="setOrderMode('Takeaway')">🥡 Takeaway</button>
+        <button class="mode-btn" id="btnDelivery" onclick="setOrderMode('Delivery')">🛵 Delivery</button>
+      </div>
+      <div class="table-input-inline" id="tableInputWrap">
+        <label for="manualTableSelect">Table:</label>
+        <select id="manualTableSelect" onchange="updateTableFromSelect()">
+          <option value="1">Table 1</option>
+          <option value="2">Table 2</option>
+          <option value="3">Table 3</option>
+          <option value="4">Table 4</option>
+          <option value="5">Table 5</option>
+          <option value="6">Table 6</option>
+          <option value="7">Table 7</option>
+          <option value="8">Table 8</option>
+          <option value="9">Table 9</option>
+          <option value="10">Table 10</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Veg Filter -->
+    <div class="filter-row">
+      <div class="veg-toggle">
+        <button class="veg-pill active" id="filterAll" onclick="setDietFilter('all')">All Items</button>
+        <button class="veg-pill" id="filterVeg" onclick="setDietFilter('veg')">🟢 Veg Only</button>
+      </div>
+      <span style="font-size: 0.76rem; color: var(--muted);" id="itemCountLabel">24 items</span>
+    </div>
+
+    <!-- Category Pills -->
+    <div class="cat-scroll" id="categoryPills"></div>
+
+    <!-- Menu List -->
+    <div id="menuContainer"></div>
+  </main>
+
+  <!-- Sticky Bottom Cart Bar -->
+  <div class="cart-bar" id="cartBar" onclick="openCheckoutModal()">
+    <div class="cart-info">
+      <span class="cart-count" id="cartCountText">0 Items</span>
+      <span class="cart-total" id="cartTotalText">₹0</span>
+    </div>
+    <button class="cart-cta">View Cart &amp; Order →</button>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-actions">
+      <a id="footerReviewLink" class="review-btn" href="#" target="_blank" rel="noopener noreferrer">
+        ⭐ Rate us on Google
+      </a>
+      <button class="admin-trigger" onclick="openAdminModal()">⚙️ Owner Admin</button>
+    </div>
+    <div id="footerAddress">Plot 7, Budheshwar Chauraha, Rajajipuram, Lucknow • Direct Zero-Commission Ordering</div>
+    <div class="dev-credit">Developed by Prince Vishwakarma</div>
+  </footer>
+
+  <!-- Checkout Modal -->
+  <div class="modal-backdrop" id="checkoutModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title" id="checkoutModalTitle">Your Order Summary</div>
+        <button class="close-btn" onclick="closeCheckoutModal()">✕</button>
+      </div>
+
+      <div id="checkoutFormView">
+        <div id="cartItemsList"></div>
+
+        <div class="form-group">
+          <label class="form-label" for="custName">Your Name *</label>
+          <input type="text" id="custName" class="form-control" placeholder="Enter your name" />
+        </div>
+
+        <div class="form-group" id="deliveryAddressGroup" style="display: none;">
+          <label class="form-label" for="custAddress">Delivery Address *</label>
+          <input type="text" id="custAddress" class="form-control" placeholder="House no, street, Rajajipuram / Budheshwar..." />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="custNotes">Special Cooking Instructions (Optional)</label>
+          <input type="text" id="custNotes" class="form-control" placeholder="Less spicy, extra cheese, no onion..." />
+        </div>
+
+        <div class="bill-box">
+          <div class="bill-row">
+            <span>Order Type</span>
+            <strong id="billOrderType">Dine-In (Table 1)</strong>
+          </div>
+          <div class="bill-row">
+            <span>Item Total</span>
+            <span id="billSubtotal">₹0</span>
+          </div>
+          <div class="bill-row">
+            <span>Packaging / Platform Fee</span>
+            <span style="color: var(--veg); font-weight: 700;">₹0 (0% Commission)</span>
+          </div>
+          <div class="bill-total">
+            <span>Grand Total</span>
+            <span id="billGrandTotal">₹0</span>
+          </div>
+        </div>
+
+        <button class="btn-block btn-whatsapp" onclick="placeWhatsAppOrder()">
+          💬 Send Order on WhatsApp
+        </button>
+
+        <a id="checkoutUpiBtn" class="btn-block btn-upi" href="#">
+          💳 Pay via UPI (GPay / PhonePe / Paytm)
+        </a>
+
+        <div class="upi-copy-row">
+          <span>UPI ID: <strong id="displayUpiId">brownbearcafe@upi</strong></span>
+          <button class="copy-mini-btn" onclick="copyUpiId()">Copy UPI</button>
+        </div>
+      </div>
+
+      <div id="orderConfirmView" class="confirm-box" style="display: none;">
+        <div class="confirm-icon">✅</div>
+        <h3 style="color: var(--primary); margin-bottom: 6px;">WhatsApp Order Ready!</h3>
+        <p style="font-size: 0.86rem; color: var(--muted); margin-bottom: 14px;">
+          Complete your payment via UPI or pay at the counter. Enjoy your meal at The Brown Bear Cafe!
+        </p>
+        <a id="confirmUpiBtn" class="btn-block btn-upi" href="#">
+          💳 Pay Now via UPI (<span id="confirmTotalSpan">₹0</span>)
+        </a>
+        <a id="confirmReviewBtn" class="btn-block" style="background: var(--accent); color: #fff;" href="#" target="_blank" rel="noopener noreferrer">
+          ⭐ Love our food? Rate us on Google
+        </a>
+        <button class="btn-block" style="background: var(--surface-soft); color: var(--primary);" onclick="resetAfterOrder()">
+          🍽️ Order More Items
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Modal -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">Owner Admin Panel</div>
+        <button class="close-btn" onclick="closeAdminModal()">✕</button>
+      </div>
+
+      <div id="adminLoginView">
+        <p style="font-size: 0.86rem; color: var(--muted); margin-bottom: 10px;">
+          Enter Owner PIN to edit menu prices, stock status, WhatsApp/UPI settings, and generate table QR codes. (Demo PIN: <strong>1234</strong>)
+        </p>
+        <input type="password" id="adminPinInput" class="form-control" placeholder="Enter PIN (1234)" maxlength="8" />
+        <button class="btn-block" style="background: var(--primary); color: #fff;" onclick="verifyAdminPin()">Unlock Admin Panel</button>
+      </div>
+
+      <div id="adminPanelView" style="display: none;">
+        <div class="admin-tabs">
+          <button class="admin-tab active" onclick="switchAdminTab('settings', this)">Store Settings</button>
+          <button class="admin-tab" onclick="switchAdminTab('items', this)">Menu &amp; Stock</button>
+          <button class="admin-tab" onclick="switchAdminTab('add', this)">+ Add Item</button>
+          <button class="admin-tab" onclick="switchAdminTab('qr', this)">Table QR Codes</button>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="adminTabSettings">
+          <div class="form-group">
+            <label class="form-label">WhatsApp Number (10 digits or with 91)</label>
+            <input type="text" id="cfgWhatsapp" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">UPI ID</label>
+            <input type="text" id="cfgUpi" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Google Review URL</label>
+            <input type="text" id="cfgReview" class="form-control" />
+          </div>
+          <button class="btn-block" style="background: var(--primary); color: #fff;" onclick="saveStoreSettings()">Save Settings</button>
+        </div>
+
+        <!-- Items Tab -->
+        <div id="adminTabItems" style="display: none;">
+          <div id="adminItemsList"></div>
+        </div>
+
+        <!-- Add Item Tab -->
+        <div id="adminTabAdd" style="display: none;">
+          <div class="form-group">
+            <label class="form-label">Item Name</label>
+            <input type="text" id="newItemName" class="form-control" placeholder="e.g. Paneer Butter Masala" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <input type="text" id="newItemCat" class="form-control" placeholder="e.g. North Indian" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Price (₹)</label>
+            <input type="number" id="newItemPrice" class="form-control" placeholder="180" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Diet Type</label>
+            <select id="newItemVeg" class="form-control">
+              <option value="true">Veg</option>
+              <option value="false">Non-Veg</option>
+            </select>
+          </div>
+          <button class="btn-block" style="background: var(--whatsapp); color: #fff;" onclick="addNewMenuItem()">Add to Menu</button>
+        </div>
+
+        <!-- QR Generator Tab -->
+        <div id="adminTabQr" style="display: none;">
+          <div class="form-group">
+            <label class="form-label">Number of Tables (1 to N)</label>
+            <div style="display: flex; gap: 8px;">
+              <input type="number" id="qrTableCount" class="form-control" value="8" min="1" max="30" />
+              <button class="add-btn" style="white-space: nowrap;" onclick="generateTableQRs()">Generate QRs</button>
+            </div>
+          </div>
+          <div class="qr-grid" id="qrGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY_CFG = "brown_bear_cfg_v1";
+    const STORAGE_KEY_MENU = "brown_bear_menu_v1";
+
+    const DEFAULT_CONFIG = {
+      shopName: "The Brown Bear Cafe And Restaurant",
+      address: "Plot 7, Budheshwar Chauraha, Rajajipuram, Lucknow",
+      timings: "12:00 PM - 11:00 PM",
+      whatsapp: "917376287828",
+      upiId: "brownbearcafe@upi",
+      googleReviewUrl: "https://www.google.com/search?q=The+Brown+Bear+Cafe+And+Restaurant+Budheshwar+Chauraha+Lucknow+reviews",
+      pin: "1234"
+    };
+
+    const DEFAULT_MENU = [
+      // Coffee & Shakes
+      { id: 1, name: "Cappuccino", category: "Coffee & Shakes", desc: "Rich espresso with velvety steamed milk foam", veg: true, bestseller: true, inStock: true, variants: [{ label: "Regular", price: 110 }] },
+      { id: 2, name: "Cold Coffee With Ice Cream", category: "Coffee & Shakes", desc: "Chilled blended coffee topped with vanilla scoop", veg: true, bestseller: true, inStock: true, variants: [{ label: "Tall Glass", price: 140 }] },
+      { id: 3, name: "Cafe Mocha", category: "Coffee & Shakes", desc: "Espresso blended with rich chocolate and steamed milk", veg: true, bestseller: false, inStock: true, variants: [{ label: "Regular", price: 130 }] },
+      { id: 4, name: "Cafe Latte", category: "Coffee & Shakes", desc: "Smooth espresso with creamy steamed milk", veg: true, bestseller: false, inStock: true, variants: [{ label: "Regular", price: 120 }] },
+      { id: 5, name: "Oreo KitKat Shake", category: "Coffee & Shakes", desc: "Thick chocolate shake loaded with crushed Oreo and KitKat", veg: true, bestseller: true, inStock: true, variants: [{ label: "Tall Glass", price: 150 }] },
+
+      // Cafe Snacks & Pizza
+      { id: 6, name: "Brown Bear Special Pizza", category: "Cafe Snacks & Pizza", desc: "Loaded with paneer, sweet corn, capsicum and mozzarella", veg: true, bestseller: true, inStock: true, variants: [{ label: "Medium", price: 240 }, { label: "Large", price: 340 }] },
+      { id: 7, name: "Margherita Cheese Pizza", category: "Cafe Snacks & Pizza", desc: "Classic tomato basil sauce with double mozzarella", veg: true, bestseller: false, inStock: true, variants: [{ label: "Medium", price: 190 }, { label: "Large", price: 280 }] },
+      { id: 8, name: "Crispy Cheese Burger", category: "Cafe Snacks & Pizza", desc: "Herb potato patty, melted cheese slice and house mayo", veg: true, bestseller: false, inStock: true, variants: [{ label: "Single", price: 95 }] },
+      { id: 9, name: "White Sauce Alfredo Pasta", category: "Cafe Snacks & Pizza", desc: "Penne pasta tossed in creamy garlic parmesan sauce", veg: true, bestseller: true, inStock: true, variants: [{ label: "Regular", price: 180 }] },
+      { id: 10, name: "Peri Peri French Fries", category: "Cafe Snacks & Pizza", desc: "Crispy golden fries dusted with spicy peri peri masala", veg: true, bestseller: false, inStock: true, variants: [{ label: "Regular", price: 110 }] },
+
+      // Indo-Chinese
+      { id: 11, name: "Paneer Chilli (Gravy / Dry)", category: "Indo-Chinese", desc: "Signature crispy cottage cheese tossed with bell peppers & soy chilli", veg: true, bestseller: true, inStock: true, variants: [{ label: "Half", price: 150 }, { label: "Full", price: 250 }] },
+      { id: 12, name: "Veg Hakka Noodles", category: "Indo-Chinese", desc: "Wok-tossed noodles with crunchy veggies and aromatic spices", veg: true, bestseller: false, inStock: true, variants: [{ label: "Half", price: 110 }, { label: "Full", price: 180 }] },
+      { id: 13, name: "Schezwan Fried Rice", category: "Indo-Chinese", desc: "Spicy wok-tossed rice with house-made Schezwan sauce", veg: true, bestseller: true, inStock: true, variants: [{ label: "Half", price: 120 }, { label: "Full", price: 190 }] },
+      { id: 14, name: "Veg Manchurian", category: "Indo-Chinese", desc: "Crispy vegetable dumplings in savory garlic soy gravy", veg: true, bestseller: false, inStock: true, variants: [{ label: "Half", price: 130 }, { label: "Full", price: 210 }] },
+      { id: 15, name: "Honey Chilli Potato", category: "Indo-Chinese", desc: "Crispy potato fingers glazed in sweet and spicy sesame sauce", veg: true, bestseller: false, inStock: true, variants: [{ label: "Full", price: 160 }] },
+      { id: 16, name: "Chicken Chilli", category: "Indo-Chinese", desc: "Tender boneless chicken tossed with onion, capsicum and chillies", veg: false, bestseller: true, inStock: true, variants: [{ label: "Half", price: 180 }, { label: "Full", price: 290 }] },
+
+      // North Indian & Punjabi
+      { id: 17, name: "Kadhai Paneer", category: "North Indian", desc: "Cottage cheese cubes cooked with crushed coriander and bell peppers", veg: true, bestseller: true, inStock: true, variants: [{ label: "Half", price: 170 }, { label: "Full", price: 280 }] },
+      { id: 18, name: "Paneer Butter Masala", category: "North Indian", desc: "Rich and creamy tomato-cashew gravy with soft paneer cubes", veg: true, bestseller: true, inStock: true, variants: [{ label: "Half", price: 180 }, { label: "Full", price: 290 }] },
+      { id: 19, name: "Dal Makhani", category: "North Indian", desc: "Slow-simmered black lentils finished with cream and butter", veg: true, bestseller: false, inStock: true, variants: [{ label: "Half", price: 140 }, { label: "Full", price: 230 }] },
+      { id: 20, name: "Butter Chicken", category: "North Indian", desc: "Char-grilled chicken tikka simmered in silky tomato butter gravy", veg: false, bestseller: true, inStock: true, variants: [{ label: "Half", price: 210 }, { label: "Full", price: 360 }] },
+
+      // Breads & Rice
+      { id: 21, name: "Butter Naan", category: "Breads & Rice", desc: "Soft tandoor-baked flatbread brushed with melted butter", veg: true, bestseller: false, inStock: true, variants: [{ label: "1 Pc", price: 45 }] },
+      { id: 22, name: "Garlic Naan", category: "Breads & Rice", desc: "Tandoori naan topped with roasted garlic and coriander", veg: true, bestseller: true, inStock: true, variants: [{ label: "1 Pc", price: 60 }] },
+      { id: 23, name: "Tandoori Roti", category: "Breads & Rice", desc: "Whole wheat flatbread baked crisp in clay tandoor", veg: true, bestseller: false, inStock: true, variants: [{ label: "Plain", price: 20 }, { label: "Butter", price: 25 }] },
+      { id: 24, name: "Veg Dum Biryani", category: "Breads & Rice", desc: "Fragrant basmati rice slow-cooked with spiced veggies & raita", veg: true, bestseller: false, inStock: true, variants: [{ label: "Full", price: 210 }] }
+    ];
+
+    let config = loadConfig();
+    let menuItems = loadMenu();
+    let cart = {}; // key: "itemId_variantIdx" => { item, variantIdx, qty }
+    let selectedVariants = {}; // itemId => variantIdx
+    let activeCategory = "All";
+    let dietFilter = "all";
+    let orderMode = "Dine-In";
+    let urlTable = new URLSearchParams(window.location.search).get("table");
+    let currentTable = urlTable ? urlTable.trim() : "1";
+
+    function loadConfig() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_CFG);
+        return saved ? { ...DEFAULT_CONFIG, ...JSON.parse(saved) } : { ...DEFAULT_CONFIG };
+      } catch {
+        return { ...DEFAULT_CONFIG };
+      }
+    }
+
+    function loadMenu() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_MENU);
+        return saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_MENU));
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_MENU));
+      }
+    }
+
+    function initApp() {
+      applyBranding();
+      initTableState();
+      renderCategories();
+      renderMenu();
+      document.getElementById("searchInput").addEventListener("input", renderMenu);
+    }
+
+    function applyBranding() {
+      document.getElementById("headerShopName").textContent = config.shopName;
+      document.getElementById("headerShopMeta").textContent = `${config.address} • ${config.timings}`;
+      document.getElementById("footerReviewLink").href = config.googleReviewUrl;
+      document.getElementById("confirmReviewBtn").href = config.googleReviewUrl;
+      document.getElementById("displayUpiId").textContent = config.upiId;
+    }
+
+    function initTableState() {
+      const badge = document.getElementById("tableBadge");
+      const modeCard = document.getElementById("modeCard");
+      if (urlTable) {
+        orderMode = "Dine-In";
+        badge.textContent = `Table #${currentTable}`;
+        modeCard.style.display = "none";
+      } else {
+        badge.textContent = "Dine-In • Table 1";
+      }
+    }
+
+    function setOrderMode(mode) {
+      orderMode = mode;
+      document.getElementById("btnDineIn").classList.toggle("active", mode === "Dine-In");
+      document.getElementById("btnTakeaway").classList.toggle("active", mode === "Takeaway");
+      document.getElementById("btnDelivery").classList.toggle("active", mode === "Delivery");
+
+      const tableWrap = document.getElementById("tableInputWrap");
+      const badge = document.getElementById("tableBadge");
+      if (mode === "Dine-In") {
+        tableWrap.style.display = "flex";
+        badge.textContent = `Dine-In • Table ${currentTable}`;
+      } else {
+        tableWrap.style.display = "none";
+        badge.textContent = mode;
+      }
+    }
+
+    function updateTableFromSelect() {
+      currentTable = document.getElementById("manualTableSelect").value;
+      document.getElementById("tableBadge").textContent = `Dine-In • Table ${currentTable}`;
+    }
+
+    function setDietFilter(filter) {
+      dietFilter = filter;
+      document.getElementById("filterAll").classList.toggle("active", filter === "all");
+      document.getElementById("filterVeg").classList.toggle("active", filter === "veg");
+      renderMenu();
+    }
+
+    function renderCategories() {
+      const cats = ["All", ...new Set(menuItems.map(i => i.category))];
+      const container = document.getElementById("categoryPills");
+      container.innerHTML = cats.map(c => `
+        <button class="cat-pill ${c === activeCategory ? "active" : ""}" onclick="selectCategory('${c.replace(/'/g, "\\'")}')">${c}</button>
+      `).join("");
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = menuItems.filter(item => {
+        if (activeCategory !== "All" && item.category !== activeCategory) return false;
+        if (dietFilter === "veg" && !item.veg) return false;
+        if (query && !item.name.toLowerCase().includes(query) && !item.desc.toLowerCase().includes(query) && !item.category.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      document.getElementById("itemCountLabel").textContent = `${filtered.length} items`;
+
+      const container = document.getElementById("menuContainer");
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">No dishes found matching your search.</div>`;
+        return;
+      }
+
+      // Group by category
+      const groups = {};
+      filtered.forEach(item => {
+        if (!groups[item.category]) groups[item.category] = [];
+        groups[item.category].push(item);
+      });
+
+      let html = "";
+      for (const [cat, items] of Object.entries(groups)) {
+        html += `<div class="section-heading"><span>${cat}</span><span style="font-size:0.75rem;color:var(--muted);">${items.length}</span></div>`;
+        html += `<div class="menu-grid">`;
+        items.forEach(item => {
+          const vIdx = selectedVariants[item.id] || 0;
+          const activeVar = item.variants[vIdx] || item.variants[0];
+          const cartKey = `${item.id}_${vIdx}`;
+          const qty = cart[cartKey] ? cart[cartKey].qty : 0;
+
+          const variantHtml = item.variants.length > 1
+            ? `<div class="variant-pills">
+                ${item.variants.map((v, idx) => `
+                  <button class="var-btn ${idx === vIdx ? "active" : ""}" onclick="selectVariant(${item.id}, ${idx})">${v.label} ₹${v.price}</button>
+                `).join("")}
+               </div>`
+            : "";
+
+          const actionHtml = !item.inStock
+            ? `<span class="stock-badge">Out of Stock</span>`
+            : qty > 0
+              ? `<div class="qty-control">
+                   <button class="qty-btn" onclick="updateQty(${item.id}, ${vIdx}, -1)">-</button>
+                   <span class="qty-val">${qty}</span>
+                   <button class="qty-btn" onclick="updateQty(${item.id}, ${vIdx}, 1)">+</button>
+                 </div>`
+              : `<button class="add-btn" onclick="updateQty(${item.id}, ${vIdx}, 1)">+ Add</button>`;
+
+          html += `
+            <div class="item-card ${item.inStock ? "" : "out-of-stock"}">
+              <div class="item-top">
+                <div>
+                  <div class="diet-row">
+                    <span class="diet-mark ${item.veg ? "" : "nonveg"}"></span>
+                    ${item.bestseller ? `<span class="bestseller-tag">★ Bestseller</span>` : ""}
+                  </div>
+                  <div class="item-name">${item.name}</div>
+                  <div class="item-desc">${item.desc}</div>
+                </div>
+              </div>
+              <div class="item-bottom">
+                <div class="price-block">
+                  <div class="item-price">₹${activeVar.price}</div>
+                  ${variantHtml}
+                </div>
+                ${actionHtml}
+              </div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+      container.innerHTML = html;
+      updateCartBar();
+    }
+
+    function selectVariant(itemId, vIdx) {
+      selectedVariants[itemId] = vIdx;
+      renderMenu();
+    }
+
+    function updateQty(itemId, vIdx, delta) {
+      const item = menuItems.find(i => i.id === itemId);
+      if (!item || !item.inStock) return;
+      const key = `${itemId}_${vIdx}`;
+      if (!cart[key]) {
+        cart[key] = { item, vIdx, qty: 0 };
+      }
+      cart[key].qty += delta;
+      if (cart[key].qty <= 0) {
+        delete cart[key];
+      }
+      renderMenu();
+    }
+
+    function getCartSummary() {
+      let totalQty = 0;
+      let totalAmount = 0;
+      const list = [];
+      Object.values(cart).forEach(entry => {
+        const variant = entry.item.variants[entry.vIdx] || entry.item.variants[0];
+        const lineTotal = variant.price * entry.qty;
+        totalQty += entry.qty;
+        totalAmount += lineTotal;
+        list.push({
+          name: entry.item.name,
+          variantLabel: entry.item.variants.length > 1 ? variant.label : "",
+          price: variant.price,
+          qty: entry.qty,
+          lineTotal,
+          key: `${entry.item.id}_${entry.vIdx}`,
+          itemId: entry.item.id,
+          vIdx: entry.vIdx
+        });
+      });
+      return { totalQty, totalAmount, list };
+    }
+
+    function updateCartBar() {
+      const { totalQty, totalAmount } = getCartSummary();
+      const bar = document.getElementById("cartBar");
+      if (totalQty > 0) {
+        document.getElementById("cartCountText").textContent = `${totalQty} ${totalQty === 1 ? "Item" : "Items"} added`;
+        document.getElementById("cartTotalText").textContent = `₹${totalAmount}`;
+        bar.classList.add("visible");
+      } else {
+        bar.classList.remove("visible");
+      }
+    }
+
+    function openCheckoutModal() {
+      document.getElementById("checkoutFormView").style.display = "block";
+      document.getElementById("orderConfirmView").style.display = "none";
+      document.getElementById("checkoutModalTitle").textContent = "Your Order Summary";
+      renderCheckoutDetails();
+      document.getElementById("checkoutModal").classList.add("open");
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById("checkoutModal").classList.remove("open");
+    }
+
+    function renderCheckoutDetails() {
+      const { totalQty, totalAmount, list } = getCartSummary();
+      if (totalQty === 0) {
+        closeCheckoutModal();
+        return;
+      }
+
+      document.getElementById("cartItemsList").innerHTML = list.map(entry => `
+        <div class="cart-item-row">
+          <div>
+            <div style="font-weight:700;font-size:0.9rem;">${entry.name} ${entry.variantLabel ? `(${entry.variantLabel})` : ""}</div>
+            <div style="font-size:0.78rem;color:var(--muted);">₹${entry.price} x ${entry.qty}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="qty-control">
+              <button class="qty-btn" onclick="changeCheckoutQty(${entry.itemId}, ${entry.vIdx}, -1)">-</button>
+              <span class="qty-val">${entry.qty}</span>
+              <button class="qty-btn" onclick="changeCheckoutQty(${entry.itemId}, ${entry.vIdx}, 1)">+</button>
+            </div>
+            <strong style="min-width:48px;text-align:right;">₹${entry.lineTotal}</strong>
+          </div>
+        </div>
+      `).join("");
+
+      const typeLabel = orderMode === "Dine-In" ? `Dine-In (Table #${currentTable})` : orderMode;
+      document.getElementById("billOrderType").textContent = typeLabel;
+      document.getElementById("billSubtotal").textContent = `₹${totalAmount}`;
+      document.getElementById("billGrandTotal").textContent = `₹${totalAmount}`;
+      document.getElementById("confirmTotalSpan").textContent = `₹${totalAmount}`;
+
+      document.getElementById("deliveryAddressGroup").style.display = orderMode === "Delivery" ? "block" : "none";
+
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(config.upiId)}&pn=${encodeURIComponent(config.shopName)}&am=${totalAmount}&cu=INR`;
+      document.getElementById("checkoutUpiBtn").href = upiUrl;
+      document.getElementById("confirmUpiBtn").href = upiUrl;
+    }
+
+    function changeCheckoutQty(itemId, vIdx, delta) {
+      updateQty(itemId, vIdx, delta);
+      renderCheckoutDetails();
+    }
+
+    function copyUpiId() {
+      navigator.clipboard.writeText(config.upiId).then(() => {
+        alert("UPI ID copied: " + config.upiId);
+      }).catch(() => {
+        alert("UPI ID: " + config.upiId);
+      });
+    }
+
+    function placeWhatsAppOrder() {
+      const name = document.getElementById("custName").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      const notes = document.getElementById("custNotes").value.trim();
+
+      if (!name) {
+        alert("Please enter your name before placing the order.");
+        document.getElementById("custName").focus();
+        return;
+      }
+      if (orderMode === "Delivery" && !address) {
+        alert("Please enter your delivery address.");
+        document.getElementById("custAddress").focus();
+        return;
+      }
+
+      const { totalAmount, list } = getCartSummary();
+      const cleanPhone = config.whatsapp.replace(/[^0-9]/g, "");
+      const waPhone = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone;
+
+      let msg = `*NEW ORDER - ${config.shopName}*\n`;
+      msg += `--------------------------\n`;
+      msg += `*Customer:* ${name}\n`;
+      msg += `*Order Type:* ${orderMode === "Dine-In" ? `Dine-In (Table #${currentTable})` : orderMode}\n`;
+      if (orderMode === "Delivery") {
+        msg += `*Address:* ${address}\n`;
+      }
+      msg += `--------------------------\n`;
+      list.forEach((item, idx) => {
+        const vText = item.variantLabel ? ` [${item.variantLabel}]` : "";
+        msg += `${idx + 1}. ${item.name}${vText} x ${item.qty} = Rs.${item.lineTotal}\n`;
+      });
+      msg += `--------------------------\n`;
+      msg += `*Grand Total: Rs.${totalAmount}*\n`;
+      if (notes) {
+        msg += `*Instructions:* ${notes}\n`;
+      }
+      msg += `\nSent via Digital QR Menu`;
+
+      const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, "_blank");
+
+      document.getElementById("checkoutFormView").style.display = "none";
+      document.getElementById("orderConfirmView").style.display = "block";
+      document.getElementById("checkoutModalTitle").textContent = "Order Sent!";
+    }
+
+    function resetAfterOrder() {
+      cart = {};
+      closeCheckoutModal();
+      renderMenu();
+    }
+
+    /* Admin Panel */
+    function openAdminModal() {
+      document.getElementById("adminLoginView").style.display = "block";
+      document.getElementById("adminPanelView").style.display = "none";
+      document.getElementById("adminPinInput").value = "";
+      document.getElementById("adminModal").classList.add("open");
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.remove("open");
+    }
+
+    function verifyAdminPin() {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      if (pin === config.pin) {
+        document.getElementById("adminLoginView").style.display = "none";
+        document.getElementById("adminPanelView").style.display = "block";
+        loadAdminData();
+      } else {
+        alert("Incorrect PIN. Default demo PIN is 1234.");
+      }
+    }
+
+    function switchAdminTab(tab, btn) {
+      document.querySelectorAll(".admin-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("adminTabSettings").style.display = tab === "settings" ? "block" : "none";
+      document.getElementById("adminTabItems").style.display = tab === "items" ? "block" : "none";
+      document.getElementById("adminTabAdd").style.display = tab === "add" ? "block" : "none";
+      document.getElementById("adminTabQr").style.display = tab === "qr" ? "block" : "none";
+      if (tab === "qr") generateTableQRs();
+    }
+
+    function loadAdminData() {
+      document.getElementById("cfgWhatsapp").value = config.whatsapp;
+      document.getElementById("cfgUpi").value = config.upiId;
+      document.getElementById("cfgReview").value = config.googleReviewUrl;
+      renderAdminItems();
+    }
+
+    function saveStoreSettings() {
+      config.whatsapp = document.getElementById("cfgWhatsapp").value.trim() || DEFAULT_CONFIG.whatsapp;
+      config.upiId = document.getElementById("cfgUpi").value.trim() || DEFAULT_CONFIG.upiId;
+      config.googleReviewUrl = document.getElementById("cfgReview").value.trim() || DEFAULT_CONFIG.googleReviewUrl;
+      localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(config));
+      applyBranding();
+      alert("Store settings saved!");
+    }
+
+    function renderAdminItems() {
+      const listEl = document.getElementById("adminItemsList");
+      listEl.innerHTML = menuItems.map((item, idx) => `
+        <div class="admin-item-row">
+          <div style="flex:1;">
+            <strong>${item.name}</strong>
+            <div style="font-size:0.75rem;color:var(--muted);">${item.category} • ₹${item.variants[0].price}</div>
+          </div>
+          <input type="number" value="${item.variants[0].price}" style="width:68px;padding:4px 6px;border:1px solid var(--border);border-radius:6px;" onchange="adminUpdatePrice(${idx}, this.value)" />
+          <button class="var-btn ${item.inStock ? "active" : ""}" onclick="adminToggleStock(${idx})">
+            ${item.inStock ? "In Stock" : "Out"}
+          </button>
+          <button class="var-btn" style="color:var(--nonveg);" onclick="adminDeleteItem(${idx})">🗑</button>
+        </div>
+      `).join("");
+    }
+
+    function adminUpdatePrice(idx, val) {
+      const p = parseInt(val, 10);
+      if (!isNaN(p) && p > 0) {
+        menuItems[idx].variants[0].price = p;
+        localStorage.setItem(STORAGE_KEY_MENU, JSON.stringify(menuItems));
+        renderMenu();
+      }
+    }
+
+    function adminToggleStock(idx) {
+      menuItems[idx].inStock = !menuItems[idx].inStock;
+      localStorage.setItem(STORAGE_KEY_MENU, JSON.stringify(menuItems));
+      renderAdminItems();
+      renderMenu();
+    }
+
+    function adminDeleteItem(idx) {
+      menuItems.splice(idx, 1);
+      localStorage.setItem(STORAGE_KEY_MENU, JSON.stringify(menuItems));
+      renderAdminItems();
+      renderCategories();
+      renderMenu();
+    }
+
+    function addNewMenuItem() {
+      const name = document.getElementById("newItemName").value.trim();
+      const category = document.getElementById("newItemCat").value.trim() || "Specials";
+      const price = parseInt(document.getElementById("newItemPrice").value, 10);
+      const veg = document.getElementById("newItemVeg").value === "true";
+
+      if (!name || isNaN(price) || price <= 0) {
+        alert("Please enter valid item name and price.");
+        return;
+      }
+
+      menuItems.push({
+        id: Date.now(),
+        name,
+        category,
+        desc: "Freshly prepared house special",
+        veg,
+        bestseller: false,
+        inStock: true,
+        variants: [{ label: "Regular", price }]
+      });
+      localStorage.setItem(STORAGE_KEY_MENU, JSON.stringify(menuItems));
+      document.getElementById("newItemName").value = "";
+      document.getElementById("newItemPrice").value = "";
+      renderAdminItems();
+      renderCategories();
+      renderMenu();
+      alert("Item added to menu!");
+    }
+
+    function generateTableQRs() {
+      const count = Math.min(30, Math.max(1, parseInt(document.getElementById("qrTableCount").value, 10) || 8));
+      const baseUrl = window.location.href.split("?")[0];
+      const grid = document.getElementById("qrGrid");
+      let html = "";
+      for (let t = 1; t <= count; t++) {
+        const tableUrl = `${baseUrl}?table=${t}`;
+        const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(tableUrl)}`;
+        html += `
+          <div class="qr-card">
+            <strong style="font-size:0.85rem;color:var(--primary);">Table #${t}</strong>
+            <img src="${qrSrc}" alt="Table ${t} QR" />
+            <a class="qr-dl-link" href="${qrSrc}" target="_blank" download="table-${t}-qr.png">Download QR</a>
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
